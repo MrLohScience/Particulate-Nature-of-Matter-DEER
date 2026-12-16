@@ -367,6 +367,7 @@
         }
         .fb-banner.ok { background: rgba(52, 211, 153, 0.15); border: 1px solid var(--accent-green); color: var(--accent-green); }
         .fb-banner.err { background: rgba(248, 113, 113, 0.15); border: 1px solid var(--accent-red); color: var(--accent-red); }
+        .fb-banner.warn { background: rgba(251, 191, 36, 0.15); border: 1px solid var(--accent-amber); color: var(--accent-amber); }
 
         /* Airlock Keypad */
         .keypad-display {
@@ -437,7 +438,7 @@
 
         <div class="bottom-deck">
             <div class="telemetry-col">
-                <span class="telemetry-label">Decrypted Room Digits:</span>
+                <span class="telemetry-label">Decrypted Room Digits (Solve all 4 questions to arm Airlock):</span>
                 <div class="chips" id="digitChips"></div>
             </div>
 
@@ -499,8 +500,8 @@
             <h3>🔐 Sector Airlock Lock</h3>
             <button class="x-btn" onclick="closeModals()">✕</button>
         </div>
-        <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 10px;">
-            Enter the 4-digit override code using this sector's security clue.
+        <p id="airlockStatusMsg" style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 10px;">
+            Complete all diagnostic questions first, then enter the 4-digit override code.
         </p>
         <input type="text" id="keyDisplay" class="keypad-display" maxlength="4" readonly placeholder="----">
         <div class="keypad-grid">
@@ -535,12 +536,13 @@ const CURRICULUM_CONFIG = {
         {
             title: "Room 1: Solid State Stabilizer",
             theme: "quantum-lab",
-            desc: "Crystals in the Solid State module are crumbling! Inspect the lab stations to unlock digits, and check equipment around the room.",
+            desc: "Crystals in the Solid State module are crumbling! Solve all 4 diagnostic stations and find the security clue to unlock the Airlock.",
             unlockCode: "3124",
+            // Layout 1: Left-heavy & top-center cluster mixed with 6 distractor props
             stations: [
                 {
                     id: "a1", name: "Crystal Lattice Scanner", type: "mcq", digit: 3, visual: "crystal",
-                    x: 165, y: 150,
+                    x: 135, y: 145,
                     question: "Why does a solid maintain a fixed shape and volume?",
                     choices: [
                         "Its particles are closely packed in a regular pattern and only vibrate at fixed positions.",
@@ -553,7 +555,7 @@ const CURRICULUM_CONFIG = {
                 },
                 {
                     id: "a2", name: "Particle Motion Probe", type: "fill", digit: 1, visual: "probe",
-                    x: 165, y: 375,
+                    x: 270, y: 275,
                     promptBefore: "Particles in a solid are held tightly by strong forces of attraction, so they can only",
                     promptAfter: "about their fixed positions.",
                     acceptedAnswers: ["vibrate", "vibrating", "vibrational"],
@@ -561,7 +563,7 @@ const CURRICULUM_CONFIG = {
                 },
                 {
                     id: "a3", name: "Solid Structure Matrix", type: "mcq", digit: 2, visual: "matrix",
-                    x: 735, y: 375,
+                    x: 755, y: 240,
                     question: "Which statement best describes the forces of attraction between particles in a solid?",
                     choices: [
                         "Very weak forces that allow rapid random motion",
@@ -574,46 +576,37 @@ const CURRICULUM_CONFIG = {
                 },
                 {
                     id: "a4", name: "Vibration Dampener (Clue)", type: "clue", visual: "coil",
-                    x: 735, y: 150,
+                    x: 590, y: 390,
                     text: "SECURITY OVERRIDE PROTOCOL:\n\nArrange your unlocked digits starting with the scanner describing the regular solid pattern (1st), then the probe detailing particle vibration (2nd), followed by the matrix on attractive forces (3rd). End with the Quantum Stabilizer core digit (4th)."
                 },
                 {
                     id: "a5", name: "Quantum Stabilizer", type: "fill", digit: 4, visual: "core",
-                    x: 450, y: 265,
+                    x: 455, y: 165,
                     promptBefore: "Solids cannot be compressed easily because their particles are already",
                     promptAfter: "packed with almost no empty spaces between them.",
                     acceptedAnswers: ["closely", "tightly", "close", "tight"],
                     hint: "Starts with 'C' or 'T' — there is virtually no gap between neighboring solid particles."
                 }
             ],
-            // Distractor props in Room 1 (1 hidden heart here)
             props: [
-                {
-                    id: "p1_1", name: "Cryo Coolant Tank", visual: "prop-tank", x: 315, y: 135,
-                    desc: "A frosted cryogenic cylinder circulating liquid nitrogen at -196°C to prevent the Quantum Stabilizer from overheating.",
-                    hasHeart: false
-                },
-                {
-                    id: "p1_2", name: "Emergency Med-Kit Locker", visual: "prop-med", x: 585, y: 135,
-                    desc: "A wall-mounted emergency medical supply locker stocked with bio-regen stimpacks.",
-                    hasHeart: true
-                },
-                {
-                    id: "p1_3", name: "Data Storage Rack", visual: "prop-rack", x: 315, y: 395,
-                    desc: "Banks of blinking memory drives archiving crystal diffraction logs from previous experiments.",
-                    hasHeart: false
-                }
+                { id: "p1_1", name: "Cryo Coolant Tank", visual: "prop-tank", x: 295, y: 140, desc: "A frosted cryogenic cylinder circulating liquid nitrogen at -196°C to cool the lattice scanners.", hasHeart: false },
+                { id: "p1_2", name: "Emergency Med-Kit", visual: "prop-med", x: 760, y: 130, desc: "A wall-mounted emergency medical locker stocked with bio-regen stimpacks!", hasHeart: true },
+                { id: "p1_3", name: "Data Storage Rack", visual: "prop-rack", x: 135, y: 275, desc: "Banks of blinking memory drives archiving crystal diffraction logs.", hasHeart: false },
+                { id: "p1_4", name: "Thermal Regulator", visual: "prop-tank", x: 140, y: 395, desc: "Copper heat-exchange coils keeping the solid chamber below melting point.", hasHeart: false },
+                { id: "p1_5", name: "Laser Alignment Unit", visual: "prop-scope", x: 455, y: 285, desc: "An optical calibration bench used to measure atomic spacing in metallic crystals.", hasHeart: false },
+                { id: "p1_6", name: "Spare Capacitor Bank", visual: "prop-rack", x: 755, y: 390, desc: "High-voltage power cells supplying steady current to the floor conduits.", hasHeart: false }
             ]
         },
         {
             title: "Room 2: Liquid & Gas Flow Chamber",
             theme: "bio-dome",
-            desc: "Fluid flow and diffusion rates are fluctuating! Recalibrate the liquid and gas sensors to stabilize the chamber.",
+            desc: "Fluid flow and diffusion rates are fluctuating! Recalibrate all 4 fluid stations before entering the airlock override code.",
             unlockCode: "6725",
+            // Layout 2: Diagonal / zig-zag arrangement completely different from Room 1
             stations: [
                 {
                     id: "b1", name: "Liquid Flow Sensor", type: "mcq", digit: 6, visual: "probe",
-                    x: 165, y: 150,
+                    x: 615, y: 150,
                     question: "Why are liquids able to flow and take the shape of their container?",
                     choices: [
                         "Particles are far apart and move at high speeds in all directions.",
@@ -626,7 +619,7 @@ const CURRICULUM_CONFIG = {
                 },
                 {
                     id: "b2", name: "Gas Expansion Chamber", type: "fill", digit: 7, visual: "crystal",
-                    x: 165, y: 375,
+                    x: 150, y: 380,
                     promptBefore: "Gases can be compressed easily because their particles are very",
                     promptAfter: "apart with large empty spaces between them.",
                     acceptedAnswers: ["far", "widely"],
@@ -634,7 +627,7 @@ const CURRICULUM_CONFIG = {
                 },
                 {
                     id: "b3", name: "Diffusion Tracker", type: "mcq", digit: 2, visual: "matrix",
-                    x: 735, y: 375,
+                    x: 300, y: 155,
                     question: "When a drop of purple ink is placed in still water, it gradually spreads throughout the water. What causes this?",
                     choices: [
                         "Constant random motion and collisions of ink and water particles",
@@ -647,41 +640,37 @@ const CURRICULUM_CONFIG = {
                 },
                 {
                     id: "b4", name: "Particle Flow Analyzer (Clue)", type: "clue", visual: "coil",
-                    x: 735, y: 150,
+                    x: 150, y: 255,
                     text: "SECURITY OVERRIDE PROTOCOL:\n\nArrange your digits progressively across fluid behaviors: start with the sensor evaluating liquid flow (1st), followed by the chamber explaining gas compressibility (2nd), then the tracker monitoring diffusion in water (3rd). End with the Matter Stream Regulator digit (4th)."
                 },
                 {
                     id: "b5", name: "Matter Stream Regulator", type: "fill", digit: 5, visual: "core",
-                    x: 450, y: 265,
+                    x: 635, y: 350,
                     promptBefore: "Diffusion occurs much faster in gases than in liquids because gas particles move",
                     promptAfter: "and have weaker forces of attraction.",
                     acceptedAnswers: ["faster", "fast", "quicker", "quickly", "rapidly"],
                     hint: "Starts with 'F' — compare the speed of gas particles to liquid particles."
                 }
             ],
-            // Distractor props in Room 2 (No hidden heart in Room 2)
             props: [
-                {
-                    id: "p2_1", name: "Pressure Valve Manifold", visual: "prop-tank", x: 315, y: 135,
-                    desc: "Heavy brass regulator valves balancing atmospheric pressure inside the gas expansion chamber.",
-                    hasHeart: false
-                },
-                {
-                    id: "p2_2", name: "Botanical Specimen Vat", visual: "prop-rack", x: 585, y: 395,
-                    desc: "A sealed glass bio-dome terrarium used to test oxygen diffusion rates across plant leaves.",
-                    hasHeart: false
-                }
+                { id: "p2_1", name: "Pressure Valve Manifold", visual: "prop-tank", x: 145, y: 140, desc: "Heavy brass regulator valves balancing atmospheric pressure inside the gas chamber.", hasHeart: false },
+                { id: "p2_2", name: "Botanical Specimen Vat", visual: "prop-scope", x: 455, y: 165, desc: "A sealed glass bio-dome terrarium testing oxygen diffusion across plant leaves.", hasHeart: false },
+                { id: "p2_3", name: "Hydro-Pump Turbine", visual: "prop-tank", x: 765, y: 155, desc: "Circulates dyed fluid through transparent pipes to visualize laminar flow.", hasHeart: false },
+                { id: "p2_4", name: "Spectrometer Console", visual: "prop-rack", x: 450, y: 280, desc: "Measures light absorption as potassium manganate(VII) crystals dissolve in water.", hasHeart: false },
+                { id: "p2_5", name: "Vacuum Purge Unit", visual: "prop-tank", x: 305, y: 390, desc: "Evacuates air from sealed bell jars to demonstrate gas expansion.", hasHeart: false },
+                { id: "p2_6", name: "Bio-Dome Archive Rack", visual: "prop-rack", x: 775, y: 375, desc: "Backup telemetry servers logging gas pressure readings at 100 Hz.", hasHeart: false }
             ]
         },
         {
             title: "Room 3: Matter Property Control Center",
             theme: "cyber-vault",
-            desc: "Final containment control! Verify compressibility, Brownian motion, and gas expansion rules to unlock the final exit.",
+            desc: "Final containment control! Complete all 4 diagnostic stations and find the security protocol clue to unlock the exit.",
             unlockCode: "4198",
+            // Layout 3: Perimeter / central-bottom split completely different from Rooms 1 & 2
             stations: [
                 {
                     id: "c1", name: "Property Display Panel", type: "mcq", digit: 4, visual: "crystal",
-                    x: 165, y: 150,
+                    x: 750, y: 150,
                     question: "Which state of matter has a fixed volume but NO fixed shape?",
                     choices: [
                         "Solid",
@@ -694,7 +683,7 @@ const CURRICULUM_CONFIG = {
                 },
                 {
                     id: "c2", name: "Compression Gauge", type: "fill", digit: 1, visual: "probe",
-                    x: 165, y: 375,
+                    x: 450, y: 365,
                     promptBefore: "Forces of attraction between particles are",
                     promptAfter: "in gases compared to solids and liquids.",
                     acceptedAnswers: ["weak", "weaker", "weakest", "negligible"],
@@ -702,7 +691,7 @@ const CURRICULUM_CONFIG = {
                 },
                 {
                     id: "c3", name: "Scientist's Logbook", type: "mcq", digit: 9, visual: "matrix",
-                    x: 735, y: 375,
+                    x: 155, y: 265,
                     question: "Under a microscope, smoke specks in air jitter randomly in zig-zag paths (Brownian motion). What does this prove?",
                     choices: [
                         "Air particles are invisible and in constant random motion, colliding with smoke specks.",
@@ -715,30 +704,25 @@ const CURRICULUM_CONFIG = {
                 },
                 {
                     id: "c4", name: "Matter Control Matrix (Clue)", type: "clue", visual: "coil",
-                    x: 735, y: 150,
+                    x: 280, y: 145,
                     text: "SECURITY OVERRIDE PROTOCOL:\n\nArrange digits along the Final Calibration Sequence: start with the state having fixed volume but no fixed shape (1st), followed by the gauge on gas attractive forces (2nd), then the logbook on Brownian motion (3rd). End with the Experiment Stabilizer digit (4th)."
                 },
                 {
                     id: "c5", name: "Experiment Stabilizer", type: "fill", digit: 8, visual: "core",
-                    x: 450, y: 265,
+                    x: 615, y: 260,
                     promptBefore: "Brownian motion shows that particles of matter are in constant,",
                     promptAfter: "motion.",
                     acceptedAnswers: ["random", "irregular", "haphazard", "chaotic"],
                     hint: "Starts with 'R' — particles move unpredictably in all directions."
                 }
             ],
-            // Distractor props in Room 3 (1 hidden heart here -> Total 2 hearts in entire game)
             props: [
-                {
-                    id: "p3_1", name: "Auxiliary Power Core", visual: "prop-rack", x: 315, y: 135,
-                    desc: "Backup fusion cells humming quietly behind thick lead-lined shielding.",
-                    hasHeart: false
-                },
-                {
-                    id: "p3_2", name: "Field Researcher's Satchel", visual: "prop-med", x: 585, y: 395,
-                    desc: "A canvas field pack left near the console. Inside is a spare emergency bio-heart module!",
-                    hasHeart: true
-                }
+                { id: "p3_1", name: "Auxiliary Power Core", visual: "prop-tank", x: 140, y: 145, desc: "Backup fusion cells humming quietly behind thick lead-lined shielding.", hasHeart: false },
+                { id: "p3_2", name: "Optical Smoke Cell", visual: "prop-scope", x: 450, y: 215, desc: "A high-magnification microscope focused on a glass smoke cell illuminated from the side.", hasHeart: false },
+                { id: "p3_3", name: "Field Med-Pack", visual: "prop-med", x: 765, y: 390, desc: "A canvas medical pack left near the console with a spare emergency bio-heart module!", hasHeart: true },
+                { id: "p3_4", name: "Pneumatic Piston Rig", visual: "prop-tank", x: 155, y: 390, desc: "Sealed syringes filled with sand, water, and air to compare compressibility.", hasHeart: false },
+                { id: "p3_5", name: "Quantum Relay Server", visual: "prop-rack", x: 615, y: 145, desc: "Encrypted mainframe routing diagnostic telemetry to the main airlock.", hasHeart: false },
+                { id: "p3_6", name: "Containment Sensor", visual: "prop-rack", x: 765, y: 270, desc: "Monitors ambient chamber seal integrity before airlock cycling.", hasHeart: false }
             ]
         }
     ]
@@ -797,8 +781,8 @@ let nearbyTarget = null;
 let modalOpen = false;
 let doorOpenProgress = 0;
 
-const player = { x: 450, y: 430, r: 16, speed: 3.5, targetX: null, targetY: null, facing: -Math.PI / 2, walkPhase: 0, moving: false };
-const airlock = { id: "airlock", kind: "airlock", name: "Heavy Airlock Exit", x: 450, y: 54, w: 160, h: 42 };
+const player = { x: 450, y: 445, r: 15, speed: 3.5, targetX: null, targetY: null, facing: -Math.PI / 2, walkPhase: 0, moving: false };
+const airlock = { id: "airlock", kind: "airlock", name: "Heavy Airlock Exit", x: 450, y: 54, w: 176, h: 42 };
 
 const motes = Array.from({ length: 24 }, () => ({
     x: Math.random() * 820 + 40,
@@ -807,6 +791,13 @@ const motes = Array.from({ length: 24 }, () => ({
     vx: (Math.random() - 0.5) * 0.4,
     vy: (Math.random() - 0.5) * 0.4
 }));
+
+// Helper: Check if all question stations in current room are solved
+function getUnsolvedQuestionCount() {
+    const room = CURRICULUM_CONFIG.rooms[roomIdx];
+    const qStations = room.stations.filter(s => s.type !== "clue");
+    return qStations.filter(s => !solvedIds.includes(s.id)).length;
+}
 
 // Keyboard + Touch Controls
 const keys = {};
@@ -834,14 +825,14 @@ function getRoomInteractables() {
     const stations = room.stations.map(s => ({
         ...s,
         kind: "station",
-        w: s.visual === "core" ? 124 : 106,
-        h: s.visual === "core" ? 80 : 70
+        w: s.visual === "core" ? 116 : 98,
+        h: s.visual === "core" ? 74 : 64
     }));
     const props = (room.props || []).map(p => ({
         ...p,
         kind: "prop",
-        w: 64,
-        h: 48
+        w: 62,
+        h: 46
     }));
     return [...stations, ...props, airlock];
 }
@@ -854,18 +845,18 @@ canvas.addEventListener("click", e => {
 
     for (const obj of getRoomInteractables()) {
         if (Math.abs(cx - obj.x) <= obj.w / 2 + 12 && Math.abs(cy - obj.y) <= obj.h / 2 + 12) {
-            if (Math.hypot(player.x - obj.x, player.y - obj.y) < 120) {
+            if (Math.hypot(player.x - obj.x, player.y - obj.y) < 115) {
                 interactWith(obj);
             } else {
                 player.targetX = obj.x;
-                player.targetY = obj.y + (obj.y < 100 ? 58 : 56);
+                player.targetY = obj.y + (obj.y < 100 ? 56 : 52);
                 player.autoInteract = obj;
             }
             return;
         }
     }
     player.targetX = Math.max(58, Math.min(canvas.width - 58, cx));
-    player.targetY = Math.max(88, Math.min(canvas.height - 44, cy));
+    player.targetY = Math.max(88, Math.min(canvas.height - 40, cy));
     player.autoInteract = null;
 });
 
@@ -900,12 +891,12 @@ function updatePlayer() {
             if (player.autoInteract) {
                 const target = player.autoInteract;
                 player.autoInteract = null;
-                if (Math.hypot(player.x - target.x, player.y - target.y) < 130) interactWith(target);
+                if (Math.hypot(player.x - target.x, player.y - target.y) < 125) interactWith(target);
             }
         }
     }
 
-    let nearest = null, bestDist = 118;
+    let nearest = null, bestDist = 112;
     for (const t of getRoomInteractables()) {
         const d = Math.hypot(player.x - t.x, player.y - t.y);
         if (d < bestDist) { bestDist = d; nearest = t; }
@@ -922,8 +913,8 @@ function updatePlayer() {
 }
 
 function movePlayer(dx, dy) {
-    const nx = Math.max(56, Math.min(canvas.width - 56, player.x + dx));
-    const ny = Math.max(86, Math.min(canvas.height - 42, player.y + dy));
+    const nx = Math.max(54, Math.min(canvas.width - 54, player.x + dx));
+    const ny = Math.max(84, Math.min(canvas.height - 38, player.y + dy));
     const obstacles = getRoomInteractables().filter(o => o.kind !== "airlock");
     let blockX = false, blockY = false;
 
@@ -959,14 +950,15 @@ function drawScene() {
         ctx.beginPath(); ctx.moveTo(36, y); ctx.lineTo(canvas.width - 36, y); ctx.stroke();
     }
 
-    // Conduits from outer stations to center core
+    // Conduits from outer stations to the core station
     const stations = room.stations;
-    const core = stations[4];
+    const core = stations.find(s => s.visual === "core") || stations[stations.length - 1];
     if (core) {
-        stations.slice(0, 4).forEach(st => {
+        stations.forEach(st => {
+            if (st.id === core.id) return;
             const isSolved = solvedIds.includes(st.id);
-            ctx.strokeStyle = isSolved ? "rgba(52, 211, 153, 0.45)" : "rgba(148, 163, 184, 0.16)";
-            ctx.lineWidth = 4;
+            ctx.strokeStyle = isSolved ? "rgba(52, 211, 153, 0.42)" : "rgba(148, 163, 184, 0.14)";
+            ctx.lineWidth = 3.5;
             ctx.beginPath();
             ctx.moveTo(st.x, st.y);
             ctx.lineTo(core.x, st.y);
@@ -977,7 +969,7 @@ function drawScene() {
                 const p = (tick * 0.6) % 1;
                 const px = st.x + (core.x - st.x) * p;
                 ctx.fillStyle = "#34d399";
-                ctx.beginPath(); ctx.arc(px, st.y, 3.5, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(px, st.y, 3.2, 0, Math.PI * 2); ctx.fill();
             }
         });
     }
@@ -990,7 +982,7 @@ function drawScene() {
     ctx.lineWidth = 2;
     ctx.strokeRect(39, 69, canvas.width - 78, canvas.height - 98);
 
-    // Airlock Door
+    // Airlock Door (shows armed/locked status based on remaining questions)
     drawAirlockDoor();
 
     // Walk Target Marker
@@ -1023,12 +1015,16 @@ function drawScene() {
 
 function drawAirlockDoor() {
     const isNear = nearbyTarget && nearbyTarget.id === "airlock";
+    const remaining = getUnsolvedQuestionCount();
+    const isArmed = remaining === 0;
+    const statusCol = isArmed ? "#34d399" : "#f87171";
+
     const dw = airlock.w, dh = 26;
     const leftX = airlock.x - dw / 2;
 
     ctx.fillStyle = "#070b14";
     ctx.fillRect(leftX - 8, 44, dw + 16, dh + 6);
-    ctx.strokeStyle = isNear ? "#34d399" : "#475569";
+    ctx.strokeStyle = isNear ? "#38bdf8" : statusCol;
     ctx.lineWidth = isNear ? 3 : 2;
     ctx.strokeRect(leftX - 8, 44, dw + 16, dh + 6);
 
@@ -1037,17 +1033,18 @@ function drawAirlockDoor() {
     ctx.fillRect(leftX, 47, dw / 2 - slide, dh);
     ctx.fillRect(airlock.x + slide, 47, dw / 2 - slide, dh);
 
-    ctx.strokeStyle = "#34d399";
+    ctx.strokeStyle = statusCol;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(airlock.x - slide, 47); ctx.lineTo(airlock.x - slide, 47 + dh);
     ctx.moveTo(airlock.x + slide, 47); ctx.lineTo(airlock.x + slide, 47 + dh);
     ctx.stroke();
 
-    ctx.fillStyle = "#ecfdf5";
+    ctx.fillStyle = isArmed ? "#a7f3d0" : "#fecaca";
     ctx.font = "bold 11px Segoe UI, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("🔐 AIRLOCK EXIT", airlock.x, 37);
+    const label = isArmed ? "🔓 AIRLOCK ARMED — READY" : `🔒 AIRLOCK LOCKED (${remaining} Q LEFT)`;
+    ctx.fillText(label, airlock.x, 37);
 }
 
 function drawProp(prop) {
@@ -1057,7 +1054,7 @@ function drawProp(prop) {
 
     if (isNear) {
         ctx.beginPath();
-        ctx.ellipse(prop.x, prop.y, prop.w / 2 + 14, prop.h / 2 + 14, 0, 0, Math.PI * 2);
+        ctx.ellipse(prop.x, prop.y, prop.w / 2 + 13, prop.h / 2 + 13, 0, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(56, 189, 248, 0.1)";
         ctx.fill();
         ctx.strokeStyle = "#38bdf8";
@@ -1074,22 +1071,26 @@ function drawProp(prop) {
     ctx.fill();
     ctx.stroke();
 
-    // Inner prop icon detail
     ctx.save();
     ctx.translate(prop.x, prop.y);
     if (prop.visual === "prop-tank") {
         ctx.fillStyle = "#0284c7";
-        ctx.beginPath(); ctx.arc(-10, 0, 8, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(10, 0, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(-10, 0, 7.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(10, 0, 7.5, 0, Math.PI * 2); ctx.fill();
     } else if (prop.visual === "prop-med") {
         ctx.fillStyle = "#f87171";
-        ctx.fillRect(-3, -10, 6, 20);
-        ctx.fillRect(-10, -3, 20, 6);
+        ctx.fillRect(-3, -9, 6, 18);
+        ctx.fillRect(-9, -3, 18, 6);
+    } else if (prop.visual === "prop-scope") {
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(14, 0); ctx.stroke();
     } else {
         ctx.fillStyle = "#64748b";
-        ctx.fillRect(-18, -10, 36, 4);
-        ctx.fillRect(-18, -2, 36, 4);
-        ctx.fillRect(-18, 6, 36, 4);
+        ctx.fillRect(-17, -9, 34, 3.5);
+        ctx.fillRect(-17, -2, 34, 3.5);
+        ctx.fillRect(-17, 5, 34, 3.5);
     }
     ctx.restore();
 
@@ -1106,7 +1107,7 @@ function drawStation(st, pal) {
 
     if (isNear) {
         ctx.beginPath();
-        ctx.ellipse(st.x, st.y, st.w / 2 + 18, st.h / 2 + 18, 0, 0, Math.PI * 2);
+        ctx.ellipse(st.x, st.y, st.w / 2 + 16, st.h / 2 + 16, 0, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(56, 189, 248, 0.12)";
         ctx.fill();
         ctx.strokeStyle = accent;
@@ -1141,49 +1142,49 @@ function drawStation(st, pal) {
         ctx.strokeStyle = accent;
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(0, -14); ctx.lineTo(12, 0); ctx.lineTo(0, 14); ctx.lineTo(-12, 0); ctx.closePath();
+        ctx.moveTo(0, -13); ctx.lineTo(11, 0); ctx.lineTo(0, 13); ctx.lineTo(-11, 0); ctx.closePath();
         ctx.stroke();
     } else if (st.visual === "probe") {
         for (let i = -1; i <= 1; i++) {
-            const ox = Math.cos(tick * 2 + i) * 13;
-            const oy = Math.sin(tick * 2.5 + i) * 7;
+            const ox = Math.cos(tick * 2 + i) * 12;
+            const oy = Math.sin(tick * 2.5 + i) * 6.5;
             ctx.fillStyle = accent;
-            ctx.beginPath(); ctx.arc(ox, oy, 3.8, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(ox, oy, 3.6, 0, Math.PI * 2); ctx.fill();
         }
     } else if (st.visual === "coil") {
         ctx.strokeStyle = "#fbbf24";
         ctx.lineWidth = 2;
         ctx.beginPath();
-        for (let x = -25; x <= 25; x += 4) {
-            const y = Math.sin(x * 0.2 + tick * 4) * 8;
-            if (x === -25) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        for (let x = -23; x <= 23; x += 4) {
+            const y = Math.sin(x * 0.2 + tick * 4) * 7.5;
+            if (x === -23) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.stroke();
     } else if (st.visual === "core") {
         ctx.strokeStyle = accent;
         ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(0, 0, 16 + Math.sin(tick * 2) * 2, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fillStyle = accent; ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, 15 + Math.sin(tick * 2) * 2, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 7.5, 0, Math.PI * 2); ctx.fillStyle = accent; ctx.fill();
     } else {
         ctx.fillStyle = accent;
-        for (let gx = -14; gx <= 14; gx += 14) {
-            for (let gy = -9; gy <= 9; gy += 9) {
-                ctx.beginPath(); ctx.arc(gx, gy, 2.3, 0, Math.PI * 2); ctx.fill();
+        for (let gx = -13; gx <= 13; gx += 13) {
+            for (let gy = -8; gy <= 8; gy += 8) {
+                ctx.beginPath(); ctx.arc(gx, gy, 2.2, 0, Math.PI * 2); ctx.fill();
             }
         }
     }
     ctx.restore();
 
     ctx.beginPath();
-    ctx.arc(st.x + st.w / 2 - 9, st.y - st.h / 2 + 9, 4, 0, Math.PI * 2);
+    ctx.arc(st.x + st.w / 2 - 9, st.y - st.h / 2 + 9, 3.8, 0, Math.PI * 2);
     ctx.fillStyle = isSolved ? "#34d399" : "#f87171";
     ctx.fill();
 
     ctx.fillStyle = isSolved ? "#a7f3d0" : "#f8fafc";
-    ctx.font = "bold 11px Segoe UI, sans-serif";
+    ctx.font = "bold 10.5px Segoe UI, sans-serif";
     ctx.textAlign = "center";
     const tag = st.type === "clue" ? " [CLUE]" : (isSolved ? ` [${st.digit}]` : "");
-    ctx.fillText(st.name + tag, st.x, st.y - st.h / 2 - 8);
+    ctx.fillText(st.name + tag, st.x, st.y - st.h / 2 - 7);
 }
 
 function drawHumanAvatar(pal) {
@@ -1191,7 +1192,7 @@ function drawHumanAvatar(pal) {
     ctx.translate(player.x, player.y);
 
     ctx.beginPath();
-    ctx.ellipse(0, 10, 15, 9, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 10, 14, 8.5, 0, 0, Math.PI * 2);
     ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
     ctx.fill();
 
@@ -1200,28 +1201,28 @@ function drawHumanAvatar(pal) {
     const stride = player.moving ? Math.sin(player.walkPhase) * 6 : 0;
 
     ctx.fillStyle = "#1e293b";
-    ctx.beginPath(); ctx.ellipse(stride, -7, 6, 3.5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(-stride, 7, 6, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(stride, -7, 5.5, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-stride, 7, 5.5, 3.5, 0, 0, Math.PI * 2); ctx.fill();
 
     ctx.fillStyle = "#e2e8f0";
     ctx.strokeStyle = "#64748b";
     ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.ellipse(-stride * 0.8, -14, 7, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(stride * 0.8, 14, 7, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(-stride * 0.8, -13.5, 6.5, 3.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(stride * 0.8, 13.5, 6.5, 3.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
     ctx.fillStyle = "#f8fafc";
     ctx.strokeStyle = pal.primary;
     ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.ellipse(0, 0, 11, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 0, 10.5, 14.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-    ctx.beginPath(); ctx.arc(2, 0, 9.5, 0, Math.PI * 2); ctx.fillStyle = "#fdba74"; ctx.fill();
+    ctx.beginPath(); ctx.arc(2, 0, 9, 0, Math.PI * 2); ctx.fillStyle = "#fdba74"; ctx.fill();
 
-    ctx.beginPath(); ctx.arc(0, 0, 9.8, Math.PI * 0.55, Math.PI * 1.45); ctx.fillStyle = "#1e293b"; ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, 9.3, Math.PI * 0.55, Math.PI * 1.45); ctx.fillStyle = "#1e293b"; ctx.fill();
 
     ctx.fillStyle = "#0284c7";
     ctx.strokeStyle = "#e0f2fe";
     ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.roundRect(6, -6.5, 5, 13, 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(5.5, -6, 4.8, 12, 2); ctx.fill(); ctx.stroke();
 
     ctx.restore();
 }
@@ -1233,7 +1234,7 @@ function loop() {
 }
 
 // ============================================================================
-// INTERACTIONS, ON-SCREEN KEYBOARD, HINTS & HEARTS LOGIC
+// INTERACTIONS, ON-SCREEN KEYBOARD, HINTS & AIRLOCK LOCKOUT LOGIC
 // ============================================================================
 function triggerNearby() {
     if (nearbyTarget) interactWith(nearbyTarget);
@@ -1244,7 +1245,17 @@ function interactWith(obj) {
     if (obj.kind === "airlock") {
         modalOpen = true;
         document.getElementById("keyDisplay").value = "";
-        document.getElementById("airlockFb").style.display = "none";
+        const fb = document.getElementById("airlockFb");
+        const remaining = getUnsolvedQuestionCount();
+
+        if (remaining > 0) {
+            fb.innerText = `⚠️ LOCKED: Solve all ${remaining} remaining diagnostic question(s) in this room before unlocking the airlock!`;
+            fb.className = "fb-banner warn";
+            fb.style.display = "block";
+        } else {
+            fb.style.display = "none";
+        }
+
         document.getElementById("airlockModal").style.display = "flex";
         return;
     }
@@ -1308,7 +1319,6 @@ function interactWith(obj) {
     bodyEl.style.whiteSpace = "normal";
     const isSolved = solvedIds.includes(obj.id);
 
-    // Show Hint status
     if (hintedIds.includes(obj.id)) {
         hintBox.innerText = "💡 Hint: " + obj.hint;
         hintBox.style.display = "block";
@@ -1362,7 +1372,6 @@ function selectMcq(idx) {
     });
 }
 
-// Custom On-Screen QWERTY Keyboard (for iPad / Android compatibility)
 function buildVirtualKeyboardHtml() {
     const rows = [
         ["Q","W","E","R","T","Y","U","I","O","P"],
@@ -1463,7 +1472,9 @@ function verifyStation() {
             if (kb) kb.style.display = "none";
         }
 
-        showFb("stationFb", `Correct! (+${CURRICULUM_CONFIG.pointsPerQuestion} pts) — Unlocked Digit: ${activeObj.digit}`, "ok");
+        const rem = getUnsolvedQuestionCount();
+        const extra = rem === 0 ? " All room questions solved — Airlock is now ARMED!" : ` (${rem} question(s) left)`;
+        showFb("stationFb", `Correct! (+${CURRICULUM_CONFIG.pointsPerQuestion} pts) — Unlocked Digit: ${activeObj.digit}.${extra}`, "ok");
         updateChips();
     } else {
         sfx.bad();
@@ -1488,10 +1499,21 @@ function pressNum(n) {
 function clearNum() {
     sfx.key();
     document.getElementById("keyDisplay").value = "";
-    document.getElementById("airlockFb").style.display = "none";
+    const remaining = getUnsolvedQuestionCount();
+    if (remaining === 0) {
+        document.getElementById("airlockFb").style.display = "none";
+    }
 }
 
 function checkAirlock() {
+    const remaining = getUnsolvedQuestionCount();
+    if (remaining > 0) {
+        sfx.bad();
+        document.getElementById("keyDisplay").value = "";
+        showFb("airlockFb", `OVERRIDE BLOCKED: You must solve all ${remaining} remaining question(s) in this room before unlocking the door!`, "warn");
+        return;
+    }
+
     const val = document.getElementById("keyDisplay").value;
     const room = CURRICULUM_CONFIG.rooms[roomIdx];
     if (val.length < 4) {
@@ -1569,7 +1591,7 @@ function loadRoom() {
     document.getElementById("maxScoreVal").innerText = calcMaxScore();
     updateHudHearts();
 
-    player.x = 450; player.y = 430;
+    player.x = 450; player.y = 445;
     player.targetX = null; player.targetY = null;
     player.facing = -Math.PI / 2;
     updateChips();
