@@ -109,10 +109,11 @@
 
         .prompt-pill {
             position: absolute;
-            bottom: 12px;
+            bottom: 14px;
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(15, 23, 42, 0.95);
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(4px);
             border: 1.5px solid var(--accent);
             color: #f8fafc;
             padding: 6px 15px;
@@ -122,32 +123,113 @@
             box-shadow: 0 0 20px rgba(56, 189, 248, 0.45);
             display: none;
             cursor: pointer;
-            z-index: 10;
+            z-index: 12;
             white-space: nowrap;
         }
 
-        /* Bottom Bar: Telemetry + iPad Touch Controls */
-        .bottom-deck {
+        /* Translucent In-Room Overlay Controls (Bottom-Left D-Pad & Bottom-Right Interact) */
+        .inroom-dpad {
+            position: absolute;
+            bottom: 14px;
+            left: 14px;
+            z-index: 11;
+            display: grid;
+            grid-template-columns: repeat(3, 42px);
+            grid-template-rows: repeat(2, 40px);
+            gap: 5px;
+        }
+
+        .d-btn {
+            background: rgba(15, 23, 42, 0.42);
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+            border: 1.5px solid rgba(56, 189, 248, 0.48);
+            color: rgba(248, 250, 252, 0.9);
+            border-radius: 9px;
+            font-size: 1.05rem;
+            font-weight: 700;
             display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
+            justify-content: center;
             align-items: center;
-            gap: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+            touch-action: manipulation;
+            transition: background 0.1s, transform 0.1s;
+        }
+        .d-btn:hover {
+            background: rgba(15, 23, 42, 0.65);
+        }
+        .d-btn:active, .d-btn.pressed {
+            background: rgba(56, 189, 248, 0.82);
+            color: #04101e;
+            transform: scale(0.94);
+        }
+
+        .inroom-interact {
+            position: absolute;
+            bottom: 14px;
+            right: 14px;
+            z-index: 11;
+            background: rgba(2, 132, 199, 0.44);
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+            border: 1.5px solid rgba(56, 189, 248, 0.65);
+            color: rgba(255, 255, 255, 0.94);
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-weight: 800;
+            font-size: 0.88rem;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+            touch-action: manipulation;
+            transition: background 0.12s, transform 0.1s, box-shadow 0.12s;
+        }
+        .inroom-interact:hover {
+            background: rgba(2, 132, 199, 0.68);
+        }
+        .inroom-interact:active {
+            background: rgba(56, 189, 248, 0.88);
+            color: #04101e;
+            transform: scale(0.94);
+        }
+
+        @media (max-width: 600px) {
+            .inroom-dpad {
+                grid-template-columns: repeat(3, 36px);
+                grid-template-rows: repeat(2, 34px);
+                bottom: 10px;
+                left: 10px;
+            }
+            .inroom-interact {
+                padding: 10px 13px;
+                font-size: 0.8rem;
+                bottom: 10px;
+                right: 10px;
+            }
+            .prompt-pill {
+                bottom: 54px;
+                font-size: 0.78rem;
+                padding: 5px 12px;
+            }
+        }
+
+        /* Bottom Bar: Decrypted Digits Telemetry */
+        .bottom-deck {
             background: #080c15;
             border: 1px solid rgba(148, 163, 184, 0.2);
             padding: 10px 12px;
             border-radius: 10px;
         }
 
-        .telemetry-col { flex: 1; min-width: 240px; }
         .telemetry-label { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; display: block; }
         .chips { display: flex; gap: 6px; flex-wrap: wrap; }
         .chip {
             background: #1e293b;
             border: 1px solid rgba(148, 163, 184, 0.25);
-            padding: 3px 8px;
+            padding: 4px 9px;
             border-radius: 5px;
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             color: var(--text-muted);
         }
         .chip.done {
@@ -156,53 +238,6 @@
             background: rgba(52, 211, 153, 0.12);
             font-weight: 600;
         }
-
-        /* iPad / Tablet On-Screen D-Pad & Interact Controls */
-        .touch-pad {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .dpad-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 42px);
-            grid-template-rows: repeat(2, 40px);
-            gap: 4px;
-        }
-
-        .d-btn {
-            background: #1e293b;
-            border: 1.5px solid rgba(56, 189, 248, 0.4);
-            color: #f8fafc;
-            border-radius: 8px;
-            font-size: 1.1rem;
-            font-weight: 700;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            touch-action: manipulation;
-        }
-        .d-btn:active, .d-btn.pressed {
-            background: var(--accent);
-            color: #04101e;
-            transform: scale(0.95);
-        }
-
-        .act-btn {
-            background: linear-gradient(135deg, #0284c7, #0369a1);
-            border: 2px solid var(--accent);
-            color: #fff;
-            border-radius: 12px;
-            padding: 12px 16px;
-            font-weight: 800;
-            font-size: 0.88rem;
-            cursor: pointer;
-            box-shadow: 0 0 14px rgba(56, 189, 248, 0.3);
-            touch-action: manipulation;
-        }
-        .act-btn:active { transform: scale(0.95); }
 
         /* Modals */
         .modal-backdrop {
@@ -431,29 +466,29 @@
 
         <div class="viewport-box">
             <canvas id="gameCanvas" width="900" height="506"></canvas>
+
+            <!-- Translucent Bottom-Left D-Pad inside the Room -->
+            <div class="inroom-dpad">
+                <div></div>
+                <button class="d-btn" id="btnUp" onpointerdown="setTouchDir('up', true)" onpointerup="setTouchDir('up', false)" onpointerleave="setTouchDir('up', false)">▲</button>
+                <div></div>
+                <button class="d-btn" id="btnLeft" onpointerdown="setTouchDir('left', true)" onpointerup="setTouchDir('left', false)" onpointerleave="setTouchDir('left', false)">◀</button>
+                <button class="d-btn" id="btnDown" onpointerdown="setTouchDir('down', true)" onpointerup="setTouchDir('down', false)" onpointerleave="setTouchDir('down', false)">▼</button>
+                <button class="d-btn" id="btnRight" onpointerdown="setTouchDir('right', true)" onpointerup="setTouchDir('right', false)" onpointerleave="setTouchDir('right', false)">▶</button>
+            </div>
+
+            <!-- Context Prompt Pill in Bottom-Center -->
             <button class="prompt-pill" id="promptPill" onclick="triggerNearby()">
                 ⚡ Inspect Object
             </button>
+
+            <!-- Translucent Bottom-Right Interact Button inside the Room -->
+            <button class="inroom-interact" onclick="triggerNearby()">⚡ INTERACT</button>
         </div>
 
         <div class="bottom-deck">
-            <div class="telemetry-col">
-                <span class="telemetry-label">Decrypted Room Digits (Solve all 4 questions to arm Airlock):</span>
-                <div class="chips" id="digitChips"></div>
-            </div>
-
-            <!-- iPad / Touch Controls -->
-            <div class="touch-pad">
-                <div class="dpad-grid">
-                    <div></div>
-                    <button class="d-btn" id="btnUp" onpointerdown="setTouchDir('up', true)" onpointerup="setTouchDir('up', false)" onpointerleave="setTouchDir('up', false)">▲</button>
-                    <div></div>
-                    <button class="d-btn" id="btnLeft" onpointerdown="setTouchDir('left', true)" onpointerup="setTouchDir('left', false)" onpointerleave="setTouchDir('left', false)">◀</button>
-                    <button class="d-btn" id="btnDown" onpointerdown="setTouchDir('down', true)" onpointerup="setTouchDir('down', false)" onpointerleave="setTouchDir('down', false)">▼</button>
-                    <button class="d-btn" id="btnRight" onpointerdown="setTouchDir('right', true)" onpointerup="setTouchDir('right', false)" onpointerleave="setTouchDir('right', false)">▶</button>
-                </div>
-                <button class="act-btn" onclick="triggerNearby()">⚡ INTERACT</button>
-            </div>
+            <span class="telemetry-label">Decrypted Room Digits (Solve all 4 questions to arm Airlock):</span>
+            <div class="chips" id="digitChips"></div>
         </div>
     </div>
 
@@ -536,7 +571,7 @@ const CURRICULUM_CONFIG = {
         {
             title: "Room 1: Solid State Stabilizer",
             theme: "quantum-lab",
-            bgImage: "room1.jpg", // Upload room1.jpg into your GitHub repo alongside index.html
+            bgImage: "room1.jpg",
             desc: "Crystals in the Solid State module are crumbling! Solve all 4 diagnostic stations and find the security clue to unlock the Airlock.",
             unlockCode: "3124",
             stations: [
@@ -600,7 +635,7 @@ const CURRICULUM_CONFIG = {
         {
             title: "Room 2: Liquid & Gas Flow Chamber",
             theme: "bio-dome",
-            bgImage: "room2.jpg", // Upload room2.jpg into your GitHub repo alongside index.html
+            bgImage: "room2.jpg",
             desc: "Fluid flow and diffusion rates are fluctuating! Recalibrate all 4 fluid stations before entering the airlock override code.",
             unlockCode: "6725",
             stations: [
@@ -664,7 +699,7 @@ const CURRICULUM_CONFIG = {
         {
             title: "Room 3: Matter Property Control Center",
             theme: "cyber-vault",
-            bgImage: "room3.jpg", // Upload room3.jpg into your GitHub repo alongside index.html
+            bgImage: "room3.jpg",
             desc: "Final containment control! Complete all 4 diagnostic stations and find the security protocol clue to unlock the exit.",
             unlockCode: "4198",
             stations: [
@@ -737,7 +772,7 @@ const THEME_PALETTES = {
     "cyber-vault": { primary: "#818cf8", secondary: "#f472b6", floor: "#0b0a1a", grid: "rgba(129, 140, 248, 0.08)", wall: "#1e1b4b" }
 };
 
-// Preload Illustrated Room Backgrounds (with graceful fallback if image not uploaded yet)
+// Preload Illustrated Room Backgrounds
 const loadedImages = {};
 CURRICULUM_CONFIG.rooms.forEach(r => {
     if (r.bgImage) {
@@ -922,7 +957,6 @@ function drawScene() {
     const bgImg = room.bgImage ? loadedImages[room.bgImage] : null;
     if (bgImg) {
         ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
-        // Subtle vignette so holographic HUD markers pop clearly
         ctx.fillStyle = "rgba(4, 8, 18, 0.14)";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
     } else {
@@ -979,7 +1013,6 @@ function drawAirlockOverlay() {
         ctx.stroke();
     }
 
-    // Floating Pill Badge over Door
     const label = isArmed ? "🔓 AIRLOCK ARMED — READY" : `🔒 AIRLOCK LOCKED (${remaining} Q LEFT)`;
     ctx.font = "bold 11px Segoe UI, sans-serif";
     const textW = ctx.measureText(label).width + 18;
@@ -1012,7 +1045,6 @@ function drawPropBeacon(prop) {
         ctx.setLineDash([]);
     }
 
-    // Subtle glowing scanner dot over prop
     ctx.beginPath();
     ctx.arc(prop.x, prop.y, pulseR, 0, Math.PI * 2);
     ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
@@ -1036,7 +1068,6 @@ function drawStationBeacon(st, pal) {
     const isNear = nearbyTarget && nearbyTarget.id === st.id;
     const accent = isSolved ? "#34d399" : (st.type === "clue" ? "#fbbf24" : pal.primary);
 
-    // Outer rotating holographic ring
     ctx.save();
     ctx.translate(st.x, st.y);
     ctx.rotate(tick * 0.6);
@@ -1048,19 +1079,16 @@ function drawStationBeacon(st, pal) {
     ctx.stroke();
     ctx.restore();
 
-    // Soft translucent core glow
     ctx.beginPath();
     ctx.arc(st.x, st.y, isNear ? 26 : 16, 0, Math.PI * 2);
     ctx.fillStyle = isSolved ? "rgba(52, 211, 153, 0.22)" : "rgba(56, 189, 248, 0.16)";
     ctx.fill();
 
-    // Status Center Dot
     ctx.beginPath();
     ctx.arc(st.x, st.y, 5, 0, Math.PI * 2);
     ctx.fillStyle = accent;
     ctx.fill();
 
-    // Crisp Dark Pill Label so text is 100% readable over detailed artwork
     const tag = st.type === "clue" ? " [CLUE]" : (isSolved ? ` [${st.digit}]` : "");
     drawFloatingLabel(st.name + tag, st.x, st.y + 38, accent);
 }
@@ -1085,7 +1113,6 @@ function drawHumanAvatar(pal) {
     ctx.save();
     ctx.translate(player.x, player.y);
 
-    // High-contrast floor shadow & selection ring so player stands out on artwork
     ctx.beginPath();
     ctx.ellipse(0, 11, 16, 10, 0, 0, Math.PI * 2);
     ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
@@ -1098,31 +1125,25 @@ function drawHumanAvatar(pal) {
 
     const stride = player.moving ? Math.sin(player.walkPhase) * 6.5 : 0;
 
-    // Shoes
     ctx.fillStyle = "#0f172a";
     ctx.beginPath(); ctx.ellipse(stride, -7.5, 6, 3.8, 0, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.ellipse(-stride, 7.5, 6, 3.8, 0, 0, Math.PI * 2); ctx.fill();
 
-    // Lab Coat Sleeves
     ctx.fillStyle = "#f1f5f9";
     ctx.strokeStyle = "#334155";
     ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.ellipse(-stride * 0.8, -14.5, 7, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(stride * 0.8, 14.5, 7, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-    // White Lab Coat Shoulders
     ctx.fillStyle = "#ffffff";
     ctx.strokeStyle = "#0284c7";
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(0, 0, 11, 15.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-    // Head
     ctx.beginPath(); ctx.arc(2, 0, 9.5, 0, Math.PI * 2); ctx.fillStyle = "#fdba74"; ctx.fill();
 
-    // Hair
     ctx.beginPath(); ctx.arc(0, 0, 9.8, Math.PI * 0.55, Math.PI * 1.45); ctx.fillStyle = "#1e293b"; ctx.fill();
 
-    // Cyan Safety Goggles
     ctx.fillStyle = "#0284c7";
     ctx.strokeStyle = "#e0f2fe";
     ctx.lineWidth = 1.2;
