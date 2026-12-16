@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Particle Lab — 2D Interactive Escape Room</title>
+    <style>
+        :root {
+            --bg-deep: #06090f;
+            --panel-glass: rgba(16, 23, 34, 0.88);
+            --border-glow: rgba(88, 166, 255, 0.35);
+            --accent-cyan: #38bdf8;
+            --accent-green: #34d399;
+            --accent-amber: #fbbf24;
+            --accent-red: #f87171;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top, #0f172a 0%, var(--bg-deep) 100%);
+            color: var(--text-main);
+            margin: 0;
+            padding: 16px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .game-shell {
+            width: 100%;
+            max-width: 960px;
+            background: var(--panel-glass);
+            border: 1px solid var(--border-glow);
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), inset 0 0 24px rgba(56, 189, 248, 0.06);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Top Telemetry HUD */
+        .hud-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+            margin-bottom: 14px;
+        }
+
+        .room-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pulse-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            box-shadow: 0 0 10px var(--accent-cyan);
+            animation: pulse 2s infinite;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.25rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #f8fafc;
+        }
+
+        .hud-metrics {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .metric-pill {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .score-val { color: var(--accent-green); }
+        .hazard-val { color: var(--accent-red); }
+
+        .sound-btn {
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            color: var(--text-main);
+            padding: 6px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+        .sound-btn:hover { border-color: var(--accent-cyan); }
+
+        .briefing-bar {
+            background: rgba(15, 23, 42, 0.75);
+            border-left: 3px solid var(--accent-cyan);
+            padding: 10px 14px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.95rem;
+            line-height: 1.45;
+            margin-bottom: 16px;
+            color: #cbd5e1;
+        }
+
+        /* 2D Interactive Lab Viewport */
+        .lab-viewport {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            min-height: 340px;
+            background: #070b14;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.85);
+        }
+
+        /* Scanline overlay for sci-fi atmosphere */
+        .lab-viewport::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 3px,
+                rgba(56, 189, 248, 0.025) 4px
+            );
+            pointer-events: none;
+        }
+
+        .lab-svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Live Particle Simulator Embedded in Center Monitor */
+        .particle-monitor {
+            position: absolute;
+            top: 15%;
+            left: 34%;
+            width: 32%;
+            height: 36%;
+            background: rgba(4, 12, 24, 0.95);
+            border: 2px solid #1e293b;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .monitor-header {
+            background: rgba(30, 41, 59, 0.9);
+            font-size: 0.65rem;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            display: flex;
+            justify-content: space-between;
+            color: var(--accent-cyan);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+        }
+
+        #particleCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Interactive 2D Hotspots */
+        .hotspot {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            background: rgba(15, 23, 42, 0.88);
+            border: 1.5px solid var(--accent-cyan);
+            color: #f8fafc;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.35);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+            z-index: 5;
+            white-space: nowrap;
+        }
+
+        .hotspot:hover {
+            transform: translate(-50%, -50%) scale(1.07);
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.75);
+            background: rgba(30, 41, 59, 0.98);
+        }
+
+        .hotspot.solved {
+            border-color: var(--accent-green);
+            box-shadow: 0 0 14px rgba(52, 211, 153, 0.4);
+            color: #a7f3d0;
+        }
+
+        .hotspot.clue-node {
+            border-color: var(--accent-amber);
+            box-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
+        }
+
+        .hotspot-badge {
+            background: rgba(56, 189, 248, 0.2);
+            color: var(--accent-cyan);
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+        }
+        .hotspot.solved .hotspot-badge {
+            background: rgba(52, 211, 153, 0.25);
+            color: var(--accent-green);
+        }
+
+        /* Airlock Door Trigger inside Viewport */
+        .airlock-hotspot {
+            position: absolute;
+            bottom: 6%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(15, 23, 42, 0.95));
+            border: 1.5px solid var(--accent-green);
+            color: #ecfdf5;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            box-shadow: 0 0 18px rgba(52, 211, 153, 0.35);
+            z-index: 6;
+            transition: all 0.2s;
+        }
+        .airlock-hotspot:hover {
+            transform: translateX(-50%) scale(1.05);
+            box-shadow: 0 0 25px rgba(52, 211, 153, 0.65);
+        }
+
+        /* Modal Overlay for Terminal & Airlock */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.82);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            z-index: 50;
+        }
+
+        .terminal-modal {
+            width: 100%;
+            max-width: 640px;
+            background: #0f172a;
+            border: 1.5px solid var(--accent-cyan);
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 30px rgba(56, 189, 248, 0.2);
+            animation: popIn 0.18s ease-out;
+        }
+
+        .terminal-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+        }
+
+        .terminal-top h3 {
+            margin: 0;
+            color: var(--accent-cyan);
+            font-size: 1.15rem;
+        }
+
+        .close-x {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.3rem;
+            cursor: pointer;
+        }
+        .close-x:hover { color: #fff; }
+
+        .cloze-box {
+            background: #06090f;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 8px;
+            padding: 16px;
+            line-height: 2.1;
+            font-size: 1.05rem;
+            margin: 12px 0 16px 0;
+        }
+
+        select {
+            background: #1e293b;
+            color: var(--accent-cyan);
+            border: 1px solid var(--accent-cyan);
+            border-radius: 5px;
+            padding: 3px 8px;
+            font-size: 0.98rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        select:disabled {
+            color: var(--accent-green);
+            border-color: var(--accent-green);
+            background: rgba(6, 78, 59, 0.3);
+            cursor: default;
+        }
+
+        .btn {
+            background: var(--accent-cyan);
+            color: #04101e;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 7px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: opacity 0.15s;
+        }
+        .btn:hover { opacity: 0.9; }
+        .btn-secondary {
+            background: #334155;
+            color: #f8fafc;
+            margin-left: 8px;
+        }
+        .btn-green {
+            background: var(--accent-green);
+            color: #041e13;
+        }
+        .btn-red {
+            background: var(--accent-red);
+            color: #1f0505;
+        }
+
+        .feedback-banner {
+            margin-top: 14px;
+            padding: 10px 14px;
+            border-radius: 7px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            display: none;
+        }
+        .feedback-banner.success {
+            background: rgba(52, 211, 153, 0.15);
+            border: 1px solid var(--accent-green);
+            color: var(--accent-green);
+        }
+        .feedback-banner.error {
+            background: rgba(248, 113, 113, 0.15);
+            border: 1px solid var(--accent-red);
+            color: var(--accent-red);
+        }
+
+        /* Keypad inside Airlock Modal */
+        .keypad-display {
+            background: #04070d;
+            border: 2px solid var(--accent-green);
+            color: var(--accent-green);
+            font-family: monospace;
+            font-size: 2rem;
+            letter-spacing: 10px;
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            width: 180px;
+            margin: 0 auto 14px auto;
+            display: block;
+        }
+
+        .keypad-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 64px);
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+
+        .key-btn {
+            background: #1e293b;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            color: #f8fafc;
+            font-size: 1.2rem;
+            font-weight: 700;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .key-btn:hover { background: #334155; border-color: var(--accent-cyan); }
+
+        /* Collected Digits Footer Strip */
+        .inventory-strip {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 0.88rem;
+        }
+
+        .digit-chips {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            background: #1e293b;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            padding: 4px 10px;
+            border-radius: 6px;
+            color: var(--text-muted);
+        }
+        .chip.unlocked {
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+            background: rgba(52, 211, 153, 0.1);
+            font-weight: 600;
+        }
+
+        .end-screen {
+            text-align: center;
+            padding: 40px 20px;
+            display: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.85); }
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @media (max-width: 680px) {
+            .lab-viewport { aspect-ratio: 4 / 3; min-height: 360px; }
+            .particle-monitor { left: 26%; width: 48%; height: 34%; top: 14%; }
+            .hotspot { font-size: 0.7rem; padding: 5px 7px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-shell">
+    <!-- Top HUD -->
+    <div class="hud-header">
+        <div class="room-badge">
+            <div class="pulse-dot" id="statusDot"></div>
+            <h1 id="roomTitle">Room 1: Solid State Stabilizer</h1>
+        </div>
+        <div class="hud-metrics">
+            <div class="metric-pill">Score: <span class="score-val" id="scoreVal">0</span> / 90</div>
+            <div class="metric-pill">Hazards: <span class="hazard-val" id="hazardsVal">0</span> / 5</div>
+            <button class="sound-btn" id="soundToggle" onclick="toggleSound()">🔊 SFX: ON</button>
+        </div>
+    </div>
+
+    <!-- Active Gameplay View -->
+    <div id="gameplayView">
+        <div class="briefing-bar" id="roomDesc">Loading room telemetry...</div>
+
+        <!-- 2D Interactive Lab Viewport -->
+        <div class="lab-viewport" id="labViewport">
+            <!-- Vector Sci-Fi Laboratory Background -->
+            <svg class="lab-svg" viewBox="0 0 800 450" preserveAspectRatio="none">
+                <defs>
+                    <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#0b1324"/>
+                        <stop offset="100%" stop-color="#131e36"/>
+                    </linearGradient>
+                    <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#0a0f1c"/>
+                        <stop offset="100%" stop-color="#18233c"/>
+                    </linearGradient>
+                    <pattern id="gridPattern" width="40" height="40" patternUnits="userSpaceOnUse">
+                        <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(56,189,248,0.07)" stroke-width="1"/>
+                    </pattern>
+                </defs>
+
+                <!-- Back Wall & Floor -->
+                <rect x="0" y="0" width="800" height="320" fill="url(#wallGrad)"/>
+                <rect x="0" y="0" width="800" height="320" fill="url(#gridPattern)"/>
+                <polygon points="0,320 800,320 800,450 0,450" fill="url(#floorGrad)"/>
+                <line x1="0" y1="320" x2="800" y2="320" stroke="#38bdf8" stroke-opacity="0.3" stroke-width="2"/>
+
+                <!-- Perspective Floor Lines -->
+                <line x1="160" y1="320" x2="40" y2="450" stroke="rgba(56,189,248,0.12)" stroke-width="1.5"/>
+                <line x1="320" y1="320" x2="260" y2="450" stroke="rgba(56,189,248,0.12)" stroke-width="1.5"/>
+                <line x1="480" y1="320" x2="540" y2="450" stroke="rgba(56,189,248,0.12)" stroke-width="1.5"/>
+                <line x1="640" y1="320" x2="760" y2="450" stroke="rgba(56,189,248,0.12)" stroke-width="1.5"/>
+
+                <!-- Left Containment Pod -->
+                <rect x="45" y="95" width="130" height="215" rx="10" fill="#0d172a" stroke="#334155" stroke-width="3"/>
+                <rect x="62" y="115" width="96" height="145" rx="6" fill="rgba(56,189,248,0.08)" stroke="#38bdf8" stroke-opacity="0.4"/>
+                <circle cx="110" cy="185" r="28" fill="none" stroke="#38bdf8" stroke-dasharray="6 4" stroke-width="2"/>
+
+                <!-- Right Analyzer Tower -->
+                <rect x="625" y="95" width="130" height="215" rx="10" fill="#0d172a" stroke="#334155" stroke-width="3"/>
+                <rect x="642" y="115" width="96" height="75" rx="5" fill="#07101f" stroke="#fbbf24" stroke-opacity="0.45"/>
+                <polyline points="650,155 670,155 680,130 695,175 710,145 730,145" fill="none" stroke="#fbbf24" stroke-width="2"/>
+                <rect x="642" y="205" width="96" height="55" rx="5" fill="rgba(56,189,248,0.06)" stroke="#38bdf8" stroke-opacity="0.35"/>
+
+                <!-- Center Console Desk -->
+                <polygon points="230,255 570,255 600,335 200,335" fill="#111c30" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="2"/>
+                <!-- Overhead Pipes -->
+                <path d="M 0,40 L 250,40 L 270,60 L 530,60 L 550,40 L 800,40" fill="none" stroke="#1e293b" stroke-width="10"/>
+                <path d="M 0,40 L 250,40 L 270,60 L 530,60 L 550,40 L 800,40" fill="none" stroke="#38bdf8" stroke-opacity="0.25" stroke-width="2"/>
+            </svg>
+
+            <!-- Live Interactive Particle Physics Screen -->
+            <div class="particle-monitor">
+                <div class="monitor-header">
+                    <span id="simLabel">SIM: SOLID LATTICE</span>
+                    <span id="simStatus" style="color: var(--accent-red);">UNSTABLE</span>
+                </div>
+                <canvas id="particleCanvas" width="280" height="140"></canvas>
+            </div>
+
+            <!-- Dynamic Artifact Hotspots Container -->
+            <div id="hotspotsLayer"></div>
+
+            <!-- Airlock Door Hotspot -->
+            <button class="airlock-hotspot" onclick="openAirlockModal()">
+                🔐 AIRLOCK OVERRIDE TERMINAL
+            </button>
+        </div>
+
+        <!-- Collected Digits Inventory Bar -->
+        <div class="inventory-strip">
+            <span style="color: var(--text-muted); font-weight: 600;">Decrypted Telemetry:</span>
+            <div class="digit-chips" id="digitChips"></div>
+        </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="gameOverView" class="end-screen">
+        <h2 style="color: var(--accent-red); font-size: 2rem; margin-bottom: 10px;">⚠️ CONTAINMENT BREACH</h2>
+        <p style="color: #cbd5e1; max-width: 500px; margin: 0 auto 20px auto;">
+            Simulator instability reached 5 hazards. Safety protocols have locked down the chamber.
+        </p>
+        <button class="btn btn-red" onclick="restartCurrentRoom()">Reboot Current Chamber</button>
+    </div>
+
+    <!-- Victory Screen -->
+    <div id="victoryView" class="end-screen">
+        <h2 style="color: var(--accent-green); font-size: 2rem; margin-bottom: 10px;">✅ QUANTUM SIMULATOR RESTORED</h2>
+        <p style="color: #cbd5e1; max-width: 520px; margin: 0 auto 16px auto;">
+            All particle matrices across Solid, Liquid, and Gas chambers are fully calibrated!
+        </p>
+        <div style="font-size: 1.4rem; font-weight: 700; color: var(--accent-cyan); margin-bottom: 20px;">
+            Final Score: <span id="finalScore">0</span> / 90
+        </div>
+        <button class="btn btn-green" onclick="location.reload()">Play Again</button>
+    </div>
+</div>
+
+<!-- Diagnostic Terminal Modal -->
+<div class="modal-backdrop" id="artifactModal">
+    <div class="terminal-modal">
+        <div class="terminal-top">
+            <h3 id="modalTitle">Artifact Diagnostic</h3>
+            <button class="close-x" onclick="closeModals()">✕</button>
+        </div>
+        <p id="modalPromptHint" style="margin: 0 0 8px 0; font-size: 0.9rem; color: var(--text-muted);">
+            Select the scientifically accurate terms to stabilize this module:
+        </p>
+        <div class="cloze-box" id="modalContent"></div>
+        <div id="modalActions">
+            <button class="btn" id="verifyBtn" onclick="verifyArtifact()">Run Diagnostic</button>
+            <button class="btn btn-secondary" onclick="closeModals()">Return to Lab</button>
+        </div>
+        <div class="feedback-banner" id="modalFeedback"></div>
+    </div>
+</div>
+
+<!-- Airlock Keypad Modal -->
+<div class="modal-backdrop" id="airlockModal">
+    <div class="terminal-modal" style="max-width: 380px; text-align: center;">
+        <div class="terminal-top">
+            <h3>🔐 Airlock Security Keypad</h3>
+            <button class="close-x" onclick="closeModals()">✕</button>
+        </div>
+        <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px;">
+            Enter the 4-digit override code arranged according to the room's security protocol.
+        </p>
+        <input type="text" id="keypadInput" class="keypad-display" maxlength="4" readonly placeholder="----">
+        <div class="keypad-grid">
+            <button class="key-btn" onclick="pressKey('1')">1</button>
+            <button class="key-btn" onclick="pressKey('2')">2</button>
+            <button class="key-btn" onclick="pressKey('3')">3</button>
+            <button class="key-btn" onclick="pressKey('4')">4</button>
+            <button class="key-btn" onclick="pressKey('5')">5</button>
+            <button class="key-btn" onclick="pressKey('6')">6</button>
+            <button class="key-btn" onclick="pressKey('7')">7</button>
+            <button class="key-btn" onclick="pressKey('8')">8</button>
+            <button class="key-btn" onclick="pressKey('9')">9</button>
+            <button class="key-btn" style="color: var(--accent-red);" onclick="clearKey()">CLR</button>
+            <button class="key-btn" onclick="pressKey('0')">0</button>
+            <button class="key-btn" style="color: var(--accent-green);" onclick="submitAirlockCode()">OK</button>
+        </div>
+        <div class="feedback-banner" id="airlockFeedback"></div>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // 1. SYNTHESIZED WEB AUDIO SFX ENGINE
+    // ==========================================
+    let soundEnabled = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playTone(freq, type, duration, vol = 0.08) {
+        if (!soundEnabled) return;
+        if (!audioCtx) audioCtx = new AudioCtx();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+    }
+
+    const sfx = {
+        click: () => playTone(620, 'sine', 0.08, 0.06),
+        success: () => {
+            playTone(523.25, 'triangle', 0.14, 0.09);
+            setTimeout(() => playTone(659.25, 'triangle', 0.14, 0.09), 90);
+            setTimeout(() => playTone(783.99, 'triangle', 0.25, 0.09), 180);
+        },
+        error: () => {
+            playTone(190, 'sawtooth', 0.22, 0.09);
+            setTimeout(() => playTone(145, 'sawtooth', 0.28, 0.09), 140);
+        },
+        unlock: () => {
+            [440, 554, 659, 880].forEach((f, i) => {
+                setTimeout(() => playTone(f, 'sine', 0.25, 0.08), i * 100);
+            });
+        }
+    };
+
+    function toggleSound() {
+        soundEnabled = !soundEnabled;
+        document.getElementById("soundToggle").innerText = soundEnabled ? "🔊 SFX: ON" : "🔇 SFX: OFF";
+    }
+
+    // ==========================================
+    // 2. GAME DATA & SYLLABUS-SAFE CONTENT
+    // ==========================================
+    const gameData = [
+        {
+            roomNum: 1,
+            title: "Room 1: Solid State Stabilizer",
+            simMode: "solid",
+            simLabel: "SIM: SOLID LATTICE",
+            desc: "The solid state module is malfunctioning, causing crystals to crumble. Click the lab instruments in the 2D chamber to inspect and stabilize the solid particle lattice!",
+            unlockCode: "3124",
+            artifacts: [
+                {
+                    id: "a1", name: "Crystal Lattice Scanner", type: "q", digit: 3,
+                    x: 14, y: 38,
+                    template: "Solids have a fixed shape because their particles are [blank0] packed in a [blank1] pattern with [blank2] forces of attraction, limiting their movement.",
+                    options: [["closely", "loosely", "far apart"], ["regular", "random", "haphazard"], ["strong", "moderate", "weak"]],
+                    answers: ["closely", "regular", "strong"]
+                },
+                {
+                    id: "a2", name: "Particle Motion Probe", type: "q", digit: 1,
+                    x: 24, y: 68,
+                    template: "Particles in a solid are stuck at fixed positions because [blank0] forces of attraction hold them tightly together, allowing only [blank1] movement.",
+                    options: [["strong", "moderate", "negligible"], ["vibrational", "sliding", "free random"]],
+                    answers: ["strong", "vibrational"]
+                },
+                {
+                    id: "a3", name: "Solid Structure Matrix", type: "q", digit: 2,
+                    x: 76, y: 68,
+                    template: "A solid object doesn't flow like a liquid because its particles are [blank0] packed with [blank1] attractive forces, preventing particles from sliding past one another.",
+                    options: [["tightly", "loosely", "widely"], ["strong", "weak", "zero"]],
+                    answers: ["tightly", "strong"]
+                },
+                {
+                    id: "a4", name: "Vibration Dampener (Clue)", type: "clue",
+                    x: 86, y: 33,
+                    text: "SECURITY OVERRIDE PROTOCOL:\n\nArrange your unlocked digits starting with the artifact describing the tightest, most ordered spatial pattern (1st), then the probe detailing vibrational movement at fixed positions (2nd), followed by the matrix preventing particle flow (3rd). End with the Quantum Stabilizer core digit (4th)."
+                },
+                {
+                    id: "a5", name: "Quantum Stabilizer", type: "code", digit: 4,
+                    x: 50, y: 62,
+                    template: "Particles in a solid are in constant motion, but this is restricted to [blank0] motion at [blank1] positions, so the solid's shape remains unchanged.",
+                    options: [["vibrational", "random straight-line", "sliding"], ["fixed", "constantly shifting", "widely spaced"]],
+                    answers: ["vibrational", "fixed"]
+                }
+            ]
+        },
+        {
+            roomNum: 2,
+            title: "Room 2: Liquid & Gas Flow Chamber",
+            simMode: "fluid",
+            simLabel: "SIM: FLUID & DIFFUSION",
+            desc: "Liquid and gas simulations are flickering chaotically. Inspect the chamber sensors to restore proper flow and diffusion behavior!",
+            unlockCode: "6725",
+            artifacts: [
+                {
+                    id: "b1", name: "Liquid Flow Sensor", type: "q", digit: 6,
+                    x: 14, y: 38,
+                    template: "Liquids flow and take the shape of their container because particles are close together but [blank0] arranged, allowing them to [blank1] past each other with [blank2] forces of attraction.",
+                    options: [["loosely", "orderly", "far apart"], ["slide", "vibrate", "stay locked"], ["moderate", "extremely strong", "zero"]],
+                    answers: ["loosely", "slide", "moderate"]
+                },
+                {
+                    id: "b2", name: "Gas Expansion Chamber", type: "q", digit: 7,
+                    x: 24, y: 68,
+                    template: "Gases are highly compressible compared to solids or liquids because gas particles are [blank0] apart with [blank1] forces of attraction, allowing them to be squeezed closer together.",
+                    options: [["far", "closely", "tightly"], ["weak", "strong", "unbreakable"]],
+                    answers: ["far", "weak"]
+                },
+                {
+                    id: "b3", name: "Diffusion Tracker", type: "q", digit: 2,
+                    x: 76, y: 68,
+                    template: "A drop of ink spreads slowly in water because ink particles move [blank0] and mix with water particles due to constant [blank1] motion.",
+                    options: [["randomly", "in fixed rows", "only downwards"], ["random", "vibrational", "circular"]],
+                    answers: ["randomly", "random"]
+                },
+                {
+                    id: "b4", name: "Particle Flow Analyzer (Clue)", type: "clue",
+                    x: 86, y: 33,
+                    text: "SECURITY OVERRIDE PROTOCOL:\n\nArrange your digits progressively across fluid behaviors: start with the sensor evaluating liquid flow (1st), followed by the chamber explaining gas compressibility (2nd), then the tracker monitoring slow diffusion in water (3rd). End with the Matter Stream Regulator digit (4th)."
+                },
+                {
+                    id: "b5", name: "Matter Stream Regulator", type: "code", digit: 5,
+                    x: 50, y: 62,
+                    template: "A gas spreads faster than a liquid because gas particles are much [blank0] apart and move [blank1] with weaker forces of attraction.",
+                    options: [["farther", "closer", "more tightly"], ["faster", "slower", "only by vibrating"]],
+                    answers: ["farther", "faster"]
+                }
+            ]
+        },
+        {
+            roomNum: 3,
+            title: "Room 3: Matter Property Control Center",
+            simMode: "gas",
+            simLabel: "SIM: BROWNIAN & PRESSURE",
+            desc: "Final containment settings are unstable. Calibrate compressibility metrics and Brownian motion logs to complete the experiment!",
+            unlockCode: "4198",
+            artifacts: [
+                {
+                    id: "c1", name: "Property Display Panel", type: "q", digit: 4,
+                    x: 14, y: 38,
+                    template: "Solids cannot be compressed easily because their particles are already [blank0] packed with almost no [blank1] between them.",
+                    options: [["closely", "sparsely", "widely"], ["empty spaces", "forces", "vibrations"]],
+                    answers: ["closely", "empty spaces"]
+                },
+                {
+                    id: "c2", name: "Compression Gauge", type: "q", digit: 1,
+                    x: 24, y: 68,
+                    template: "Liquids flow but resist compression because particles are [blank0] together with limited space, yet have [blank1] forces allowing them to slide.",
+                    options: [["close", "far apart", "locked rigidly"], ["moderate", "overwhelmingly rigid", "zero"]],
+                    answers: ["close", "moderate"]
+                },
+                {
+                    id: "c3", name: "Scientist's Logbook", type: "q", digit: 9,
+                    template: "Brownian motion shows that particles of matter are in constant, [blank0] motion because tiny visible specks are continuously [blank1] by invisible moving particles.",
+                    options: [["random", "stationary", "orderly"], ["jostled", "frozen", "glued"]],
+                    answers: ["random", "jostled"]
+                },
+                {
+                    id: "c4", name: "Matter Control Matrix (Clue)", type: "clue",
+                    x: 86, y: 33,
+                    text: "SECURITY OVERRIDE PROTOCOL:\n\nArrange digits along the Resistance & Evidence Scale: start with the state hardest to compress (1st), followed by the fluid state with limited free space (2nd), then the logbook detailing Brownian motion evidence (3rd). End with the Experiment Stabilizer digit (4th)."
+                },
+                {
+                    id: "c5", name: "Experiment Stabilizer", type: "code", digit: 8,
+                    x: 50, y: 62,
+                    template: "Gases fill their containers completely because gas particles move randomly in [blank0] directions and experience [blank1] forces of attraction.",
+                    options: [["all", "only downward", "fixed vibrational"], ["weak", "extremely strong", "rigid"]],
+                    answers: ["all", "weak"]
+                }
+            ]
+        }
+    ];
+
+    // ==========================================
+    // 3. STATE MANAGEMENT & RENDERING
+    // ==========================================
+    let currentRoomIdx = 0;
+    let score = 0;
+    let hazards = 0;
+    let solvedIds = [];
+    let activeArtifact = null;
+
+    function loadRoom() {
+        const room = gameData[currentRoomIdx];
+        document.getElementById("roomTitle").innerText = room.title;
+        document.getElementById("roomDesc").innerText = room.desc;
+        document.getElementById("simLabel").innerText = room.simLabel;
+
+        // Render Hotspots in 2D Lab
+        const layer = document.getElementById("hotspotsLayer");
+        layer.innerHTML = "";
+        room.artifacts.forEach(art => {
+            const isSolved = solvedIds.includes(art.id);
+            const btn = document.createElement("button");
+            btn.className = "hotspot" + (isSolved ? " solved" : "") + (art.type === "clue" ? " clue-node" : "");
+            btn.style.left = art.x + "%";
+            btn.style.top = art.y + "%";
+
+            let badgeText = art.type === "clue" ? "CLUE" : (isSolved ? `DIGIT: ${art.digit}` : "SCAN");
+            btn.innerHTML = `<span>${art.name}</span><span class="hotspot-badge">${badgeText}</span>`;
+            btn.onclick = () => {
+                sfx.click();
+                openArtifactModal(art);
+            };
+            layer.appendChild(btn);
+        });
+
+        updateInventoryStrip();
+        updateSimStability();
+    }
+
+    function updateInventoryStrip() {
+        const room = gameData[currentRoomIdx];
+        const container = document.getElementById("digitChips");
+        container.innerHTML = "";
+
+        room.artifacts.filter(a => a.type !== "clue").forEach(art => {
+            const isSolved = solvedIds.includes(art.id);
+            const chip = document.createElement("div");
+            chip.className = "chip" + (isSolved ? " unlocked" : "");
+            chip.innerText = isSolved ? `${art.name}: [${art.digit}]` : `${art.name}: [?]`;
+            container.appendChild(chip);
+        });
+    }
+
+    function updateSimStability() {
+        const room = gameData[currentRoomIdx];
+        const qArtifacts = room.artifacts.filter(a => a.type !== "clue");
+        const solvedCount = qArtifacts.filter(a => solvedIds.includes(a.id)).length;
+        const statusEl = document.getElementById("simStatus");
+
+        if (solvedCount === qArtifacts.length) {
+            statusEl.innerText = "STABILIZED";
+            statusEl.style.color = "var(--accent-green)";
+        } else {
+            statusEl.innerText = `UNSTABLE (${solvedCount}/${qArtifacts.length})`;
+            statusEl.style.color = solvedCount > 0 ? "var(--accent-amber)" : "var(--accent-red)";
+        }
+    }
+
+    // ==========================================
+    // 4. ARTIFACT DIAGNOSTIC MODAL
+    // ==========================================
+    function openArtifactModal(art) {
+        activeArtifact = art;
+        document.getElementById("modalTitle").innerText = art.name;
+        const content = document.getElementById("modalContent");
+        const feedback = document.getElementById("modalFeedback");
+        const verifyBtn = document.getElementById("verifyBtn");
+        const promptHint = document.getElementById("modalPromptHint");
+
+        feedback.style.display = "none";
+        content.innerHTML = "";
+
+        if (art.type === "clue") {
+            promptHint.style.display = "none";
+            content.style.whiteSpace = "pre-line";
+            content.style.lineHeight = "1.55";
+            content.innerText = art.text;
+            verifyBtn.style.display = "none";
+            if (!solvedIds.includes(art.id)) {
+                solvedIds.push(art.id);
+                loadRoom();
+            }
+        } else {
+            promptHint.style.display = "block";
+            content.style.whiteSpace = "normal";
+            content.style.lineHeight = "2.1";
+            let html = art.template;
+            art.options.forEach((opts, idx) => {
+                let sel = `<select id="sel-${idx}"><option value="">-- select --</option>`;
+                opts.forEach(o => sel += `<option value="${o}">${o}</option>`);
+                sel += `</select>`;
+                html = html.replace(`[blank${idx}]`, sel);
+            });
+            content.innerHTML = html;
+
+            if (solvedIds.includes(art.id)) {
+                art.answers.forEach((ans, idx) => {
+                    const el = document.getElementById(`sel-${idx}`);
+                    el.value = ans;
+                    el.disabled = true;
+                });
+                verifyBtn.style.display = "none";
+                showModalFeedback(`Module already calibrated. Unlocked digit: ${art.digit}`, "success");
+            } else {
+                verifyBtn.style.display = "inline-block";
+            }
+        }
+
+        document.getElementById("artifactModal").style.display = "flex";
+    }
+
+    function verifyArtifact() {
+        if (!activeArtifact || activeArtifact.type === "clue") return;
+        let allFilled = true;
+        let allRight = true;
+
+        activeArtifact.answers.forEach((ans, idx) => {
+            const val = document.getElementById(`sel-${idx}`).value;
+            if (!val) allFilled = false;
+            if (val !== ans) allRight = false;
+        });
+
+        if (!allFilled) {
+            sfx.error();
+            showModalFeedback("Incomplete diagnostics. Please select an option for every blank.", "error");
+            return;
+        }
+
+        if (allRight) {
+            sfx.success();
+            score += 10;
+            solvedIds.push(activeArtifact.id);
+            document.getElementById("scoreVal").innerText = score;
+            activeArtifact.answers.forEach((_, idx) => document.getElementById(`sel-${idx}`).disabled = true);
+            document.getElementById("verifyBtn").style.display = "none";
+            showModalFeedback(`Diagnostic Verified! (+10 pts) — Decrypted Code Digit: ${activeArtifact.digit}`, "success");
+            loadRoom();
+        } else {
+            sfx.error();
+            score = Math.max(0, score - 5);
+            hazards += 1;
+            document.getElementById("scoreVal").innerText = score;
+            document.getElementById("hazardsVal").innerText = hazards;
+            showModalFeedback("Diagnostic Mismatch! (-5 pts, +1 Hazard). Review particle arrangement, forces, and motion.", "error");
+            if (hazards >= 5) {
+                setTimeout(() => {
+                    closeModals();
+                    triggerGameOver();
+                }, 900);
+            }
+        }
+    }
+
+    function showModalFeedback(msg, type) {
+        const fb = document.getElementById("modalFeedback");
+        fb.innerText = msg;
+        fb.className = `feedback-banner ${type}`;
+        fb.style.display = "block";
+    }
+
+    // ==========================================
+    // 5. AIRLOCK KEYPAD & ROOM PROGRESSION
+    // ==========================================
+    function openAirlockModal() {
+        sfx.click();
+        document.getElementById("keypadInput").value = "";
+        document.getElementById("airlockFeedback").style.display = "none";
+        document.getElementById("airlockModal").style.display = "flex";
+    }
+
+    function pressKey(digit) {
+        sfx.click();
+        const inp = document.getElementById("keypadInput");
+        if (inp.value.length < 4) inp.value += digit;
+    }
+
+    function clearKey() {
+        sfx.click();
+        document.getElementById("keypadInput").value = "";
+        document.getElementById("airlockFeedback").style.display = "none";
+    }
+
+    function submitAirlockCode() {
+        const code = document.getElementById("keypadInput").value;
+        const room = gameData[currentRoomIdx];
+        const fb = document.getElementById("airlockFeedback");
+
+        if (code.length < 4) {
+            sfx.error();
+            fb.innerText = "Enter all 4 digits first.";
+            fb.className = "feedback-banner error";
+            fb.style.display = "block";
+            return;
+        }
+
+        if (code === room.unlockCode) {
+            sfx.unlock();
+            fb.innerText = "ACCESS GRANTED! Airlock cycling...";
+            fb.className = "feedback-banner success";
+            fb.style.display = "block";
+            setTimeout(() => {
+                closeModals();
+                currentRoomIdx++;
+                if (currentRoomIdx < gameData.length) {
+                    initParticleSim();
+                    loadRoom();
+                } else {
+                    document.getElementById("gameplayView").style.display = "none";
+                    document.getElementById("victoryView").style.display = "block";
+                    document.getElementById("finalScore").innerText = score;
+                }
+            }, 900);
+        } else {
+            sfx.error();
+            hazards += 1;
+            document.getElementById("hazardsVal").innerText = hazards;
+            fb.innerText = "INVALID OVERRIDE CODE! (+1 Hazard). Check the room's Clue artifact.";
+            fb.className = "feedback-banner error";
+            fb.style.display = "block";
+            document.getElementById("keypadInput").value = "";
+            if (hazards >= 5) {
+                setTimeout(() => {
+                    closeModals();
+                    triggerGameOver();
+                }, 900);
+            }
+        }
+    }
+
+    function closeModals() {
+        document.getElementById("artifactModal").style.display = "none";
+        document.getElementById("airlockModal").style.display = "none";
+    }
+
+    function triggerGameOver() {
+        document.getElementById("gameplayView").style.display = "none";
+        document.getElementById("gameOverView").style.display = "block";
+    }
+
+    function restartCurrentRoom() {
+        sfx.click();
+        hazards = 0;
+        document.getElementById("hazardsVal").innerText = hazards;
+        const roomArtIds = gameData[currentRoomIdx].artifacts.map(a => a.id);
+        solvedIds = solvedIds.filter(id => !roomArtIds.includes(id));
+        document.getElementById("gameOverView").style.display = "none";
+        document.getElementById("gameplayView").style.display = "block";
+        initParticleSim();
+        loadRoom();
+    }
+
+    // ==========================================
+    // 6. LIVE PARTICLE PHYSICS SIMULATOR (CANVAS)
+    // ==========================================
+    const canvas = document.getElementById("particleCanvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+
+    function initParticleSim() {
+        particles = [];
+        const mode = gameData[currentRoomIdx].simMode;
+
+        if (mode === "solid") {
+            // 6x3 crystal lattice grid
+            const cols = 7, rows = 3;
+            const startX = 75, startY = 35, spacing = 22;
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    particles.push({
+                        homeX: startX + c * spacing,
+                        homeY: startY + r * spacing,
+                        x: startX + c * spacing,
+                        y: startY + r * spacing,
+                        vx: (Math.random() - 0.5) * 3,
+                        vy: (Math.random() - 0.5) * 3,
+                        radius: 7,
+                        color: "#38bdf8"
+                    });
+                }
+            }
+        } else if (mode === "fluid") {
+            // Bottom liquid layer + top diffusing gas particles
+            for (let i = 0; i < 24; i++) {
+                const isGas = i < 8;
+                particles.push({
+                    x: Math.random() * (canvas.width - 20) + 10,
+                    y: isGas ? Math.random() * 55 + 10 : Math.random() * 50 + 80,
+                    vx: (Math.random() - 0.5) * (isGas ? 3.2 : 1.1),
+                    vy: (Math.random() - 0.5) * (isGas ? 3.2 : 0.7),
+                    radius: isGas ? 5 : 6.5,
+                    color: isGas ? "#fbbf24" : "#38bdf8",
+                    isGas
+                });
+            }
+        } else {
+            // High-speed random gas + large Brownian pollen speck
+            for (let i = 0; i < 22; i++) {
+                particles.push({
+                    x: Math.random() * (canvas.width - 20) + 10,
+                    y: Math.random() * (canvas.height - 20) + 10,
+                    vx: (Math.random() - 0.5) * 4.2,
+                    vy: (Math.random() - 0.5) * 4.2,
+                    radius: 4.5,
+                    color: "#38bdf8",
+                    isPollen: false
+                });
+            }
+            particles.push({
+                x: canvas.width / 2,
+                y: canvas.height / 2,
+                vx: 0.4,
+                vy: -0.3,
+                radius: 11,
+                color: "#34d399",
+                isPollen: true
+            });
+        }
+    }
+
+    function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const room = gameData[currentRoomIdx];
+        const qArts = room.artifacts.filter(a => a.type !== "clue");
+        const solvedRatio = qArts.filter(a => solvedIds.includes(a.id)).length / qArts.length;
+        const mode = room.simMode;
+
+        particles.forEach(p => {
+            if (mode === "solid") {
+                if (solvedRatio === 1) {
+                    // Stabilized: gentle vibration in fixed positions
+                    p.x = p.homeX + (Math.random() - 0.5) * 1.8;
+                    p.y = p.homeY + (Math.random() - 0.5) * 1.8;
+                    p.color = "#34d399";
+                } else {
+                    // Unstable: particles drift away from lattice and snap back erratically
+                    p.x += p.vx * (1.2 - solvedRatio * 0.7);
+                    p.y += p.vy * (1.2 - solvedRatio * 0.7);
+                    if (Math.hypot(p.x - p.homeX, p.y - p.homeY) > 25 * (1 - solvedRatio * 0.6)) {
+                        p.vx *= -1;
+                        p.vy *= -1;
+                    }
+                    p.color = solvedRatio > 0 ? "#fbbf24" : "#f87171";
+                }
+            } else if (mode === "fluid") {
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.x < p.radius || p.x > canvas.width - p.radius) p.vx *= -1;
+                if (p.isGas) {
+                    if (p.y < p.radius || p.y > canvas.height - p.radius) p.vy *= -1;
+                } else {
+                    const topBound = solvedRatio === 1 ? 75 : 20;
+                    if (p.y < topBound || p.y > canvas.height - p.radius) p.vy *= -1;
+                }
+            } else {
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.x < p.radius || p.x > canvas.width - p.radius) p.vx *= -1;
+                if (p.y < p.radius || p.y > canvas.height - p.radius) p.vy *= -1;
+                if (p.isPollen && Math.random() < 0.08) {
+                    // Brownian jostling
+                    p.vx = (Math.random() - 0.5) * 2.2;
+                    p.vy = (Math.random() - 0.5) * 2.2;
+                }
+            }
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.fill();
+            ctx.strokeStyle = "rgba(255,255,255,0.25)";
+            ctx.stroke();
+        });
+
+        requestAnimationFrame(animateParticles);
+    }
+
+    // Boot Sequence
+    initParticleSim();
+    loadRoom();
+    animateParticles();
+</script>
+</body>
+</html>
