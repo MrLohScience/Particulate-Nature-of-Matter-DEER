@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>2D Educational Escape Room — Master Template</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Quantum Particle Lab — 2D Educational Escape Room</title>
     <style>
         :root {
             --bg-deep: #05080f;
-            --panel-glass: rgba(13, 19, 33, 0.94);
+            --panel-glass: rgba(13, 19, 33, 0.95);
             --accent: #38bdf8;
             --accent-green: #34d399;
             --accent-amber: #fbbf24;
@@ -16,18 +16,18 @@
             --text-muted: #94a3b8;
         }
 
-        * { box-sizing: border-box; user-select: none; }
+        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
 
         body {
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
             background: radial-gradient(circle at center, #0f172a 0%, var(--bg-deep) 100%);
             color: var(--text-main);
             margin: 0;
-            padding: 12px;
+            padding: 10px;
             min-height: 100vh;
             display: flex;
             justify-content: center;
-            align-items: center;
+            align-items: flex-start;
         }
 
         .game-shell {
@@ -36,7 +36,7 @@
             background: var(--panel-glass);
             border: 1.5px solid rgba(56, 189, 248, 0.35);
             border-radius: 14px;
-            padding: 16px;
+            padding: 14px;
             box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
         }
 
@@ -46,8 +46,8 @@
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            gap: 10px;
-            padding-bottom: 12px;
+            gap: 8px;
+            padding-bottom: 10px;
             border-bottom: 1px solid rgba(148, 163, 184, 0.2);
             margin-bottom: 10px;
         }
@@ -59,17 +59,18 @@
             box-shadow: 0 0 12px var(--accent);
             animation: pulse 2s infinite;
         }
-        h1 { margin: 0; font-size: 1.15rem; text-transform: uppercase; letter-spacing: 0.8px; }
+        h1 { margin: 0; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.7px; }
 
         .hud-stats { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
         .stat-pill {
             background: #080c15;
             border: 1px solid rgba(148, 163, 184, 0.25);
-            padding: 5px 12px;
+            padding: 5px 11px;
             border-radius: 7px;
             font-size: 0.88rem;
             font-weight: 600;
         }
+        .hearts-display { letter-spacing: 2px; font-size: 0.95rem; }
         .btn-icon {
             background: #1e293b; border: 1px solid rgba(148, 163, 184, 0.3);
             color: var(--text-main); padding: 5px 10px; border-radius: 7px;
@@ -80,25 +81,11 @@
         .briefing-strip {
             background: rgba(8, 12, 21, 0.9);
             border-left: 3px solid var(--accent);
-            padding: 8px 12px;
+            padding: 7px 12px;
             border-radius: 0 6px 6px 0;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             color: #cbd5e1;
-            margin-bottom: 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .controls-tag {
-            font-size: 0.78rem;
-            color: var(--accent);
-            background: rgba(56, 189, 248, 0.1);
-            padding: 3px 9px;
-            border-radius: 5px;
-            border: 1px solid rgba(56, 189, 248, 0.25);
+            margin-bottom: 10px;
         }
 
         /* 2D Game Viewport */
@@ -110,7 +97,7 @@
             border: 2px solid #1e293b;
             border-radius: 10px;
             overflow: hidden;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
 
         #gameCanvas {
@@ -122,15 +109,15 @@
 
         .prompt-pill {
             position: absolute;
-            bottom: 14px;
+            bottom: 12px;
             left: 50%;
             transform: translateX(-50%);
             background: rgba(15, 23, 42, 0.95);
             border: 1.5px solid var(--accent);
             color: #f8fafc;
-            padding: 7px 16px;
+            padding: 6px 15px;
             border-radius: 999px;
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             font-weight: 700;
             box-shadow: 0 0 20px rgba(56, 189, 248, 0.45);
             display: none;
@@ -139,26 +126,28 @@
             white-space: nowrap;
         }
 
-        /* Inventory Footer */
-        .inventory-bar {
+        /* Bottom Bar: Telemetry + iPad Touch Controls */
+        .bottom-deck {
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            gap: 8px;
+            gap: 12px;
             background: #080c15;
             border: 1px solid rgba(148, 163, 184, 0.2);
-            padding: 8px 12px;
-            border-radius: 8px;
-            font-size: 0.84rem;
+            padding: 10px 12px;
+            border-radius: 10px;
         }
 
+        .telemetry-col { flex: 1; min-width: 240px; }
+        .telemetry-label { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; display: block; }
         .chips { display: flex; gap: 6px; flex-wrap: wrap; }
         .chip {
             background: #1e293b;
             border: 1px solid rgba(148, 163, 184, 0.25);
-            padding: 3px 9px;
+            padding: 3px 8px;
             border-radius: 5px;
+            font-size: 0.8rem;
             color: var(--text-muted);
         }
         .chip.done {
@@ -168,28 +157,76 @@
             font-weight: 600;
         }
 
+        /* iPad / Tablet On-Screen D-Pad & Interact Controls */
+        .touch-pad {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .dpad-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 42px);
+            grid-template-rows: repeat(2, 40px);
+            gap: 4px;
+        }
+
+        .d-btn {
+            background: #1e293b;
+            border: 1.5px solid rgba(56, 189, 248, 0.4);
+            color: #f8fafc;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .d-btn:active, .d-btn.pressed {
+            background: var(--accent);
+            color: #04101e;
+            transform: scale(0.95);
+        }
+
+        .act-btn {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            border: 2px solid var(--accent);
+            color: #fff;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.3);
+            touch-action: manipulation;
+        }
+        .act-btn:active { transform: scale(0.95); }
+
         /* Modals */
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(2, 6, 23, 0.85);
+            background: rgba(2, 6, 23, 0.86);
             backdrop-filter: blur(4px);
             display: none;
             justify-content: center;
             align-items: center;
-            padding: 16px;
+            padding: 12px;
             z-index: 100;
+            overflow-y: auto;
         }
 
         .modal-box {
             width: 100%;
-            max-width: 620px;
+            max-width: 650px;
             background: #0f172a;
             border: 1.5px solid var(--accent);
             border-radius: 12px;
-            padding: 20px;
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
-            user-select: text;
+            padding: 18px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95);
+            margin: auto;
         }
 
         .modal-top {
@@ -197,57 +234,132 @@
             justify-content: space-between;
             align-items: center;
             border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-            padding-bottom: 10px;
-            margin-bottom: 12px;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
         }
-        .modal-top h3 { margin: 0; color: var(--accent); font-size: 1.1rem; }
-        .x-btn { background: none; border: none; color: var(--text-muted); font-size: 1.3rem; cursor: pointer; }
+        .modal-top h3 { margin: 0; color: var(--accent); font-size: 1.08rem; }
+        .x-btn { background: none; border: none; color: var(--text-muted); font-size: 1.35rem; cursor: pointer; }
         .x-btn:hover { color: #fff; }
 
-        .cloze-area {
+        .question-panel {
             background: #060a12;
             border: 1px solid rgba(148, 163, 184, 0.25);
             border-radius: 8px;
-            padding: 15px;
-            line-height: 2.1;
-            font-size: 1.02rem;
-            margin-bottom: 14px;
+            padding: 14px;
+            line-height: 1.65;
+            font-size: 1rem;
+            margin-bottom: 12px;
         }
 
-        select {
+        /* MCQ Options */
+        .mcq-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+        .mcq-option {
             background: #1e293b;
-            color: var(--accent);
-            border: 1px solid var(--accent);
-            border-radius: 5px;
-            padding: 3px 8px;
-            font-size: 0.96rem;
-            font-weight: 600;
+            border: 1.5px solid rgba(148, 163, 184, 0.3);
+            color: #f8fafc;
+            padding: 10px 14px;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 0.95rem;
             cursor: pointer;
+            transition: all 0.15s;
         }
-        select:disabled {
-            color: var(--accent-green);
+        .mcq-option:hover:not(:disabled) { border-color: var(--accent); background: #263449; }
+        .mcq-option.selected { border-color: var(--accent); background: rgba(56, 189, 248, 0.2); font-weight: 700; }
+        .mcq-option.correct { border-color: var(--accent-green); background: rgba(52, 211, 153, 0.2); color: #a7f3d0; }
+        .mcq-option:disabled { cursor: default; }
+
+        /* Typed Fill-in-the-Blank Display + Custom On-Screen QWERTY Keyboard */
+        .typed-blank-box {
+            display: inline-block;
+            min-width: 140px;
+            background: #0f172a;
+            border-bottom: 2.5px solid var(--accent);
+            color: var(--accent);
+            font-family: monospace;
+            font-size: 1.08rem;
+            font-weight: 700;
+            padding: 2px 10px;
+            margin: 0 4px;
+            text-align: center;
+            border-radius: 4px 4px 0 0;
+        }
+        .typed-blank-box.locked {
             border-color: var(--accent-green);
-            background: rgba(6, 78, 59, 0.3);
+            color: var(--accent-green);
         }
 
+        .virtual-kb {
+            background: #090d16;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 8px;
+            padding: 8px;
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .kb-row {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+        }
+        .kb-key {
+            background: #1e293b;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            color: #f8fafc;
+            font-weight: 700;
+            font-size: 0.92rem;
+            padding: 9px 0;
+            flex: 1;
+            max-width: 44px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: center;
+            touch-action: manipulation;
+        }
+        .kb-key:active { background: var(--accent); color: #04101e; transform: scale(0.94); }
+        .kb-key.wide { max-width: 82px; font-size: 0.8rem; background: #334155; }
+        .kb-key.space { max-width: 150px; font-size: 0.8rem; }
+
+        /* Buttons & Hint Box */
+        .action-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
         .btn {
             background: var(--accent);
             color: #04101e;
             border: none;
-            padding: 9px 16px;
+            padding: 9px 15px;
             border-radius: 7px;
             font-weight: 700;
             cursor: pointer;
-            font-size: 0.92rem;
+            font-size: 0.9rem;
         }
-        .btn:hover { opacity: 0.9; }
-        .btn-sec { background: #334155; color: #f8fafc; margin-left: 8px; }
+        .btn:hover { opacity: 0.92; }
+        .btn-hint { background: rgba(251, 191, 36, 0.18); border: 1px solid var(--accent-amber); color: var(--accent-amber); }
+        .btn-hint:disabled { opacity: 0.45; cursor: default; }
+        .btn-sec { background: #334155; color: #f8fafc; }
         .btn-green { background: var(--accent-green); color: #041e13; }
         .btn-red { background: var(--accent-red); color: #1f0505; }
 
+        .hint-box {
+            margin-top: 10px;
+            padding: 8px 12px;
+            border-radius: 7px;
+            background: rgba(251, 191, 36, 0.12);
+            border: 1px solid var(--accent-amber);
+            color: #fde68a;
+            font-size: 0.88rem;
+            display: none;
+        }
+
         .fb-banner {
-            margin-top: 12px;
-            padding: 10px 12px;
+            margin-top: 10px;
+            padding: 9px 12px;
             border-radius: 7px;
             font-weight: 600;
             font-size: 0.9rem;
@@ -307,35 +419,47 @@
             <h1 id="roomTitle">Loading...</h1>
         </div>
         <div class="hud-stats">
-            <div class="stat-pill">Score: <span id="scoreVal" style="color: var(--accent-green);">0</span> / <span id="maxScoreVal">90</span></div>
-            <div class="stat-pill">Hazards: <span id="hazardsVal" style="color: var(--accent-red);">0</span> / 5</div>
+            <div class="stat-pill">Lives: <span id="heartsVal" class="hearts-display">❤️❤️❤️❤️❤️</span></div>
+            <div class="stat-pill">Score: <span id="scoreVal" style="color: var(--accent-green);">0</span> / <span id="maxScoreVal">120</span></div>
             <button class="btn-icon" id="sfxBtn" onclick="toggleSfx()">🔊 SFX: ON</button>
         </div>
     </div>
 
     <div id="playView">
-        <div class="briefing-strip">
-            <span id="roomDesc">Loading room briefing...</span>
-            <span class="controls-tag">Walk: WASD / Arrows or Click Floor • Inspect: Click Station or [E]</span>
-        </div>
+        <div class="briefing-strip" id="roomDesc">Loading room briefing...</div>
 
         <div class="viewport-box">
             <canvas id="gameCanvas" width="900" height="506"></canvas>
             <button class="prompt-pill" id="promptPill" onclick="triggerNearby()">
-                ⚡ Inspect Station [E]
+                ⚡ Inspect Object
             </button>
         </div>
 
-        <div class="inventory-bar">
-            <span style="color: var(--text-muted); font-weight: 600;">Decrypted Telemetry:</span>
-            <div class="chips" id="digitChips"></div>
+        <div class="bottom-deck">
+            <div class="telemetry-col">
+                <span class="telemetry-label">Decrypted Room Digits:</span>
+                <div class="chips" id="digitChips"></div>
+            </div>
+
+            <!-- iPad / Touch Controls -->
+            <div class="touch-pad">
+                <div class="dpad-grid">
+                    <div></div>
+                    <button class="d-btn" id="btnUp" onpointerdown="setTouchDir('up', true)" onpointerup="setTouchDir('up', false)" onpointerleave="setTouchDir('up', false)">▲</button>
+                    <div></div>
+                    <button class="d-btn" id="btnLeft" onpointerdown="setTouchDir('left', true)" onpointerup="setTouchDir('left', false)" onpointerleave="setTouchDir('left', false)">◀</button>
+                    <button class="d-btn" id="btnDown" onpointerdown="setTouchDir('down', true)" onpointerup="setTouchDir('down', false)" onpointerleave="setTouchDir('down', false)">▼</button>
+                    <button class="d-btn" id="btnRight" onpointerdown="setTouchDir('right', true)" onpointerup="setTouchDir('right', false)" onpointerleave="setTouchDir('right', false)">▶</button>
+                </div>
+                <button class="act-btn" onclick="triggerNearby()">⚡ INTERACT</button>
+            </div>
         </div>
     </div>
 
     <div id="gameOverView" class="end-screen">
-        <h2 style="color: var(--accent-red); font-size: 1.9rem;">⚠️ CONTAINMENT BREACH</h2>
+        <h2 style="color: var(--accent-red); font-size: 1.9rem;">💔 OUT OF LIVES</h2>
         <p style="color: #cbd5e1; max-width: 480px; margin: 0 auto 20px auto;">
-            Maximum hazard threshold reached (5/5). Safety protocols have sealed this sector.
+            You ran out of hearts! Review your Particulate Nature of Matter notes and reboot this sector.
         </p>
         <button class="btn btn-red" onclick="restartRoom()">Reboot Current Sector</button>
     </div>
@@ -344,27 +468,26 @@
         <h2 style="color: var(--accent-green); font-size: 1.9rem;">✅ MISSION ACCOMPLISHED</h2>
         <p id="victoryMsg" style="color: #cbd5e1; max-width: 500px; margin: 0 auto 14px auto;"></p>
         <div style="font-size: 1.35rem; font-weight: 700; color: var(--accent); margin-bottom: 20px;">
-            Final Score: <span id="finalScore">0</span> / <span id="finalMaxScore">90</span>
+            Final Score: <span id="finalScore">0</span> / <span id="finalMaxScore">120</span>
         </div>
         <button class="btn btn-green" onclick="location.reload()">Play Again</button>
     </div>
 </div>
 
-<!-- Diagnostic Terminal Modal -->
+<!-- Station / Item Modal -->
 <div class="modal-backdrop" id="stationModal">
     <div class="modal-box">
         <div class="modal-top">
-            <h3 id="modalTitle">Station Terminal</h3>
+            <h3 id="modalTitle">Terminal</h3>
             <button class="x-btn" onclick="closeModals()">✕</button>
         </div>
-        <p id="modalSub" style="margin: 0 0 10px 0; font-size: 0.88rem; color: var(--text-muted);">
-            Select the scientifically accurate terms to calibrate this station:
-        </p>
-        <div class="cloze-area" id="modalBody"></div>
-        <div>
-            <button class="btn" id="verifyBtn" onclick="verifyStation()">Run Diagnostic</button>
-            <button class="btn btn-sec" onclick="closeModals()">Return to Lab</button>
+        <div class="question-panel" id="modalBody"></div>
+        <div class="action-row" id="modalActions">
+            <button class="btn" id="verifyBtn" onclick="verifyStation()">Submit Answer</button>
+            <button class="btn btn-hint" id="hintBtn" onclick="useHint()">💡 Use Hint (-3 pts)</button>
+            <button class="btn btn-sec" onclick="closeModals()">Back to Lab</button>
         </div>
+        <div class="hint-box" id="hintBox"></div>
         <div class="fb-banner" id="stationFb"></div>
     </div>
 </div>
@@ -403,116 +526,218 @@
 // TEACHER CONFIGURATION BLOCK (EDIT ONLY THIS SECTION FOR NEW TOPICS)
 // ============================================================================
 const CURRICULUM_CONFIG = {
-    maxHazards: 5,
+    maxLives: 5,
     pointsPerQuestion: 10,
     penaltyPerMistake: 5,
+    hintPenalty: 3,
     victoryMessage: "All Solid, Liquid, and Gas matrices have been stabilized across the Quantum Particle Lab!",
     rooms: [
         {
             title: "Room 1: Solid State Stabilizer",
-            theme: "quantum-lab", // Options: "quantum-lab", "bio-dome", "cyber-vault"
-            desc: "Crystals in the Solid State module are crumbling! Walk your scientist to each station to stabilize the solid lattice.",
+            theme: "quantum-lab",
+            desc: "Crystals in the Solid State module are crumbling! Inspect the lab stations to unlock digits, and check equipment around the room.",
             unlockCode: "3124",
             stations: [
                 {
-                    id: "a1", name: "Crystal Lattice Scanner", type: "q", digit: 3, visual: "crystal",
-                    template: "Solids have a fixed shape because their particles are [blank0] packed in a [blank1] pattern with [blank2] forces of attraction, limiting their movement.",
-                    options: [["closely", "loosely", "far apart"], ["regular", "random", "haphazard"], ["strong", "moderate", "weak"]],
-                    answers: ["closely", "regular", "strong"]
+                    id: "a1", name: "Crystal Lattice Scanner", type: "mcq", digit: 3, visual: "crystal",
+                    x: 165, y: 150,
+                    question: "Why does a solid maintain a fixed shape and volume?",
+                    choices: [
+                        "Its particles are closely packed in a regular pattern and only vibrate at fixed positions.",
+                        "Its particles are loosely arranged and slide freely over one another.",
+                        "Its particles are far apart with negligible forces of attraction.",
+                        "Its particles expand to fill the entire container."
+                    ],
+                    correctIndex: 0,
+                    hint: "Think about how tightly packed particles are in a solid and whether they can move past neighbors."
                 },
                 {
-                    id: "a2", name: "Particle Motion Probe", type: "q", digit: 1, visual: "probe",
-                    template: "Particles in a solid are stuck at fixed positions because [blank0] forces of attraction hold them tightly together, allowing only [blank1] movement.",
-                    options: [["strong", "moderate", "negligible"], ["vibrational", "sliding", "free random"]],
-                    answers: ["strong", "vibrational"]
+                    id: "a2", name: "Particle Motion Probe", type: "fill", digit: 1, visual: "probe",
+                    x: 165, y: 375,
+                    promptBefore: "Particles in a solid are held tightly by strong forces of attraction, so they can only",
+                    promptAfter: "about their fixed positions.",
+                    acceptedAnswers: ["vibrate", "vibrating", "vibrational"],
+                    hint: "Starts with 'V' — particles shake back and forth without leaving their spots."
                 },
                 {
-                    id: "a3", name: "Solid Structure Matrix", type: "q", digit: 2, visual: "matrix",
-                    template: "A solid object doesn't flow like a liquid because its particles are [blank0] packed with [blank1] attractive forces, preventing particles from sliding past one another.",
-                    options: [["tightly", "loosely", "widely"], ["strong", "weak", "zero"]],
-                    answers: ["tightly", "strong"]
+                    id: "a3", name: "Solid Structure Matrix", type: "mcq", digit: 2, visual: "matrix",
+                    x: 735, y: 375,
+                    question: "Which statement best describes the forces of attraction between particles in a solid?",
+                    choices: [
+                        "Very weak forces that allow rapid random motion",
+                        "Moderate forces that let particles roll over each other",
+                        "Very strong forces that hold particles tightly in fixed positions",
+                        "Zero forces of attraction between neighboring particles"
+                    ],
+                    correctIndex: 2,
+                    hint: "It takes a lot of heat energy to melt a solid because these forces hold particles tightly."
                 },
                 {
                     id: "a4", name: "Vibration Dampener (Clue)", type: "clue", visual: "coil",
-                    text: "SECURITY OVERRIDE PROTOCOL:\n\nArrange your unlocked digits starting with the scanner describing the tightest, most ordered spatial pattern (1st), then the probe detailing vibrational movement at fixed positions (2nd), followed by the matrix preventing particle flow (3rd). End with the Quantum Stabilizer core digit (4th)."
+                    x: 735, y: 150,
+                    text: "SECURITY OVERRIDE PROTOCOL:\n\nArrange your unlocked digits starting with the scanner describing the regular solid pattern (1st), then the probe detailing particle vibration (2nd), followed by the matrix on attractive forces (3rd). End with the Quantum Stabilizer core digit (4th)."
                 },
                 {
-                    id: "a5", name: "Quantum Stabilizer", type: "code", digit: 4, visual: "core",
-                    template: "Particles in a solid are in constant motion, but this is restricted to [blank0] motion at [blank1] positions, so the solid's shape remains unchanged.",
-                    options: [["vibrational", "random straight-line", "sliding"], ["fixed", "constantly shifting", "widely spaced"]],
-                    answers: ["vibrational", "fixed"]
+                    id: "a5", name: "Quantum Stabilizer", type: "fill", digit: 4, visual: "core",
+                    x: 450, y: 265,
+                    promptBefore: "Solids cannot be compressed easily because their particles are already",
+                    promptAfter: "packed with almost no empty spaces between them.",
+                    acceptedAnswers: ["closely", "tightly", "close", "tight"],
+                    hint: "Starts with 'C' or 'T' — there is virtually no gap between neighboring solid particles."
+                }
+            ],
+            // Distractor props in Room 1 (1 hidden heart here)
+            props: [
+                {
+                    id: "p1_1", name: "Cryo Coolant Tank", visual: "prop-tank", x: 315, y: 135,
+                    desc: "A frosted cryogenic cylinder circulating liquid nitrogen at -196°C to prevent the Quantum Stabilizer from overheating.",
+                    hasHeart: false
+                },
+                {
+                    id: "p1_2", name: "Emergency Med-Kit Locker", visual: "prop-med", x: 585, y: 135,
+                    desc: "A wall-mounted emergency medical supply locker stocked with bio-regen stimpacks.",
+                    hasHeart: true
+                },
+                {
+                    id: "p1_3", name: "Data Storage Rack", visual: "prop-rack", x: 315, y: 395,
+                    desc: "Banks of blinking memory drives archiving crystal diffraction logs from previous experiments.",
+                    hasHeart: false
                 }
             ]
         },
         {
             title: "Room 2: Liquid & Gas Flow Chamber",
             theme: "bio-dome",
-            desc: "Fluid flow and diffusion rates are fluctuating wildly! Walk to each sensor station to recalibrate liquid and gas particle motion.",
+            desc: "Fluid flow and diffusion rates are fluctuating! Recalibrate the liquid and gas sensors to stabilize the chamber.",
             unlockCode: "6725",
             stations: [
                 {
-                    id: "b1", name: "Liquid Flow Sensor", type: "q", digit: 6, visual: "tank",
-                    template: "Liquids flow and take the shape of their container because particles are close together but [blank0] arranged, allowing them to [blank1] past each other with [blank2] forces of attraction.",
-                    options: [["loosely", "orderly", "far apart"], ["slide", "vibrate", "stay locked"], ["moderate", "extremely strong", "zero"]],
-                    answers: ["loosely", "slide", "moderate"]
+                    id: "b1", name: "Liquid Flow Sensor", type: "mcq", digit: 6, visual: "probe",
+                    x: 165, y: 150,
+                    question: "Why are liquids able to flow and take the shape of their container?",
+                    choices: [
+                        "Particles are far apart and move at high speeds in all directions.",
+                        "Particles are close together but irregularly arranged, allowing them to slide past each other.",
+                        "Particles are locked in a rigid 3D lattice.",
+                        "Particles have zero mass when placed in a beaker."
+                    ],
+                    correctIndex: 1,
+                    hint: "Liquid particles still touch each other, unlike gases, but aren't locked in fixed rows."
                 },
                 {
-                    id: "b2", name: "Gas Expansion Chamber", type: "q", digit: 7, visual: "probe",
-                    template: "Gases are highly compressible compared to solids or liquids because gas particles are [blank0] apart with [blank1] forces of attraction, allowing them to be squeezed closer together.",
-                    options: [["far", "closely", "tightly"], ["weak", "strong", "unbreakable"]],
-                    answers: ["far", "weak"]
+                    id: "b2", name: "Gas Expansion Chamber", type: "fill", digit: 7, visual: "crystal",
+                    x: 165, y: 375,
+                    promptBefore: "Gases can be compressed easily because their particles are very",
+                    promptAfter: "apart with large empty spaces between them.",
+                    acceptedAnswers: ["far", "widely"],
+                    hint: "3-letter word opposite of 'near' or 'close'."
                 },
                 {
-                    id: "b3", name: "Diffusion Tracker", type: "q", digit: 2, visual: "matrix",
-                    template: "A drop of ink spreads slowly in water because ink particles move [blank0] and mix with water particles due to constant [blank1] motion.",
-                    options: [["randomly", "in fixed rows", "only downwards"], ["random", "vibrational", "circular"]],
-                    answers: ["randomly", "random"]
+                    id: "b3", name: "Diffusion Tracker", type: "mcq", digit: 2, visual: "matrix",
+                    x: 735, y: 375,
+                    question: "When a drop of purple ink is placed in still water, it gradually spreads throughout the water. What causes this?",
+                    choices: [
+                        "Constant random motion and collisions of ink and water particles",
+                        "Gravity pulling ink particles strictly downward",
+                        "Strong magnetic attraction from the glass walls",
+                        "Chemical reaction turning water into gas"
+                    ],
+                    correctIndex: 0,
+                    hint: "Diffusion happens because particles are constantly moving randomly and mixing."
                 },
                 {
                     id: "b4", name: "Particle Flow Analyzer (Clue)", type: "clue", visual: "coil",
-                    text: "SECURITY OVERRIDE PROTOCOL:\n\nArrange your digits progressively across fluid behaviors: start with the sensor evaluating liquid flow (1st), followed by the chamber explaining gas compressibility (2nd), then the tracker monitoring slow diffusion in water (3rd). End with the Matter Stream Regulator digit (4th)."
+                    x: 735, y: 150,
+                    text: "SECURITY OVERRIDE PROTOCOL:\n\nArrange your digits progressively across fluid behaviors: start with the sensor evaluating liquid flow (1st), followed by the chamber explaining gas compressibility (2nd), then the tracker monitoring diffusion in water (3rd). End with the Matter Stream Regulator digit (4th)."
                 },
                 {
-                    id: "b5", name: "Matter Stream Regulator", type: "code", digit: 5, visual: "core",
-                    template: "A gas spreads faster than a liquid because gas particles are much [blank0] apart and move [blank1] with weaker forces of attraction.",
-                    options: [["farther", "closer", "more tightly"], ["faster", "slower", "only by vibrating"]],
-                    answers: ["farther", "faster"]
+                    id: "b5", name: "Matter Stream Regulator", type: "fill", digit: 5, visual: "core",
+                    x: 450, y: 265,
+                    promptBefore: "Diffusion occurs much faster in gases than in liquids because gas particles move",
+                    promptAfter: "and have weaker forces of attraction.",
+                    acceptedAnswers: ["faster", "fast", "quicker", "quickly", "rapidly"],
+                    hint: "Starts with 'F' — compare the speed of gas particles to liquid particles."
+                }
+            ],
+            // Distractor props in Room 2 (No hidden heart in Room 2)
+            props: [
+                {
+                    id: "p2_1", name: "Pressure Valve Manifold", visual: "prop-tank", x: 315, y: 135,
+                    desc: "Heavy brass regulator valves balancing atmospheric pressure inside the gas expansion chamber.",
+                    hasHeart: false
+                },
+                {
+                    id: "p2_2", name: "Botanical Specimen Vat", visual: "prop-rack", x: 585, y: 395,
+                    desc: "A sealed glass bio-dome terrarium used to test oxygen diffusion rates across plant leaves.",
+                    hasHeart: false
                 }
             ]
         },
         {
             title: "Room 3: Matter Property Control Center",
             theme: "cyber-vault",
-            desc: "Final containment control! Inspect the compressibility gauges and Brownian motion logs, then unlock the exit airlock.",
+            desc: "Final containment control! Verify compressibility, Brownian motion, and gas expansion rules to unlock the final exit.",
             unlockCode: "4198",
             stations: [
                 {
-                    id: "c1", name: "Property Display Panel", type: "q", digit: 4, visual: "crystal",
-                    template: "Solids cannot be compressed easily because their particles are already [blank0] packed with almost no [blank1] between them.",
-                    options: [["closely", "sparsely", "widely"], ["empty spaces", "forces", "vibrations"]],
-                    answers: ["closely", "empty spaces"]
+                    id: "c1", name: "Property Display Panel", type: "mcq", digit: 4, visual: "crystal",
+                    x: 165, y: 150,
+                    question: "Which state of matter has a fixed volume but NO fixed shape?",
+                    choices: [
+                        "Solid",
+                        "Liquid",
+                        "Gas",
+                        "Plasma"
+                    ],
+                    correctIndex: 1,
+                    hint: "Think of 100 mL of water poured from a cylinder into a wide bowl."
                 },
                 {
-                    id: "c2", name: "Compression Gauge", type: "q", digit: 1, visual: "tank",
-                    template: "Liquids flow but resist compression because particles are [blank0] together with limited space, yet have [blank1] forces allowing them to slide.",
-                    options: [["close", "far apart", "locked rigidly"], ["moderate", "overwhelmingly rigid", "zero"]],
-                    answers: ["close", "moderate"]
+                    id: "c2", name: "Compression Gauge", type: "fill", digit: 1, visual: "probe",
+                    x: 165, y: 375,
+                    promptBefore: "Forces of attraction between particles are",
+                    promptAfter: "in gases compared to solids and liquids.",
+                    acceptedAnswers: ["weak", "weaker", "weakest", "negligible"],
+                    hint: "Starts with 'W' — opposite of 'strong'."
                 },
                 {
-                    id: "c3", name: "Scientist's Logbook", type: "q", digit: 9, visual: "matrix",
-                    template: "Brownian motion shows that particles of matter are in constant, [blank0] motion because tiny visible specks are continuously [blank1] by invisible moving particles.",
-                    options: [["random", "stationary", "orderly"], ["jostled", "frozen", "glued"]],
-                    answers: ["random", "jostled"]
+                    id: "c3", name: "Scientist's Logbook", type: "mcq", digit: 9, visual: "matrix",
+                    x: 735, y: 375,
+                    question: "Under a microscope, smoke specks in air jitter randomly in zig-zag paths (Brownian motion). What does this prove?",
+                    choices: [
+                        "Air particles are invisible and in constant random motion, colliding with smoke specks.",
+                        "Smoke particles are alive and swimming through the air.",
+                        "Air particles are completely stationary until heated.",
+                        "Light from the microscope pushes the smoke specks."
+                    ],
+                    correctIndex: 0,
+                    hint: "Invisible air molecules constantly bombard the larger visible smoke particles."
                 },
                 {
                     id: "c4", name: "Matter Control Matrix (Clue)", type: "clue", visual: "coil",
-                    text: "SECURITY OVERRIDE PROTOCOL:\n\nArrange digits along the Resistance & Evidence Scale: start with the state hardest to compress (1st), followed by the fluid state with limited free space (2nd), then the logbook detailing Brownian motion evidence (3rd). End with the Experiment Stabilizer digit (4th)."
+                    x: 735, y: 150,
+                    text: "SECURITY OVERRIDE PROTOCOL:\n\nArrange digits along the Final Calibration Sequence: start with the state having fixed volume but no fixed shape (1st), followed by the gauge on gas attractive forces (2nd), then the logbook on Brownian motion (3rd). End with the Experiment Stabilizer digit (4th)."
                 },
                 {
-                    id: "c5", name: "Experiment Stabilizer", type: "code", digit: 8, visual: "core",
-                    template: "Gases fill their containers completely because gas particles move randomly in [blank0] directions and experience [blank1] forces of attraction.",
-                    options: [["all", "only downward", "fixed vibrational"], ["weak", "extremely strong", "rigid"]],
-                    answers: ["all", "weak"]
+                    id: "c5", name: "Experiment Stabilizer", type: "fill", digit: 8, visual: "core",
+                    x: 450, y: 265,
+                    promptBefore: "Brownian motion shows that particles of matter are in constant,",
+                    promptAfter: "motion.",
+                    acceptedAnswers: ["random", "irregular", "haphazard", "chaotic"],
+                    hint: "Starts with 'R' — particles move unpredictably in all directions."
+                }
+            ],
+            // Distractor props in Room 3 (1 hidden heart here -> Total 2 hearts in entire game)
+            props: [
+                {
+                    id: "p3_1", name: "Auxiliary Power Core", visual: "prop-rack", x: 315, y: 135,
+                    desc: "Backup fusion cells humming quietly behind thick lead-lined shielding.",
+                    hasHeart: false
+                },
+                {
+                    id: "p3_2", name: "Field Researcher's Satchel", visual: "prop-med", x: 585, y: 395,
+                    desc: "A canvas field pack left near the console. Inside is a spare emergency bio-heart module!",
+                    hasHeart: true
                 }
             ]
         }
@@ -528,16 +753,7 @@ const THEME_PALETTES = {
     "cyber-vault": { primary: "#818cf8", secondary: "#f472b6", floor: "#0b0a1a", grid: "rgba(129, 140, 248, 0.08)", wall: "#1e1b4b" }
 };
 
-// Fixed scenic station coordinates for a clean 5-station laboratory layout
-const STATION_SLOTS = [
-    { x: 175, y: 165, w: 112, h: 76 },
-    { x: 175, y: 365, w: 112, h: 76 },
-    { x: 725, y: 365, w: 112, h: 76 },
-    { x: 725, y: 165, w: 112, h: 76 },
-    { x: 450, y: 268, w: 132, h: 86 }
-];
-
-// Audio Synthesizer
+// Web Audio Synthesizer
 let sfxOn = true;
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
 let actx = null;
@@ -552,8 +768,10 @@ function tone(freq, type, dur, vol = 0.07) {
     o.start(); o.stop(actx.currentTime + dur);
 }
 const sfx = {
-    open: () => tone(580, 'sine', 0.09, 0.06),
+    open: () => tone(580, 'sine', 0.08, 0.05),
+    key: () => tone(680, 'sine', 0.04, 0.04),
     ok: () => { tone(523, 'triangle', 0.12); setTimeout(() => tone(659, 'triangle', 0.12), 80); setTimeout(() => tone(784, 'triangle', 0.22), 160); },
+    heart: () => { tone(587, 'sine', 0.12); setTimeout(() => tone(880, 'sine', 0.25), 100); },
     bad: () => { tone(180, 'sawtooth', 0.2); setTimeout(() => tone(140, 'sawtooth', 0.25), 120); },
     unlock: () => [440, 554, 659, 880].forEach((f, i) => setTimeout(() => tone(f, 'sine', 0.25), i * 95))
 };
@@ -562,18 +780,27 @@ function toggleSfx() {
     document.getElementById("sfxBtn").innerText = sfxOn ? "🔊 SFX: ON" : "🔇 SFX: OFF";
 }
 
-// State
+// Game State
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
-let roomIdx = 0, score = 0, hazards = 0, solvedIds = [];
-let activeStation = null, nearbyTarget = null, modalOpen = false;
-let doorOpenProgress = 0; // 0 = closed, 1 = fully slid open
 
-const player = { x: 450, y: 425, r: 16, speed: 3.5, targetX: null, targetY: null, facing: -Math.PI / 2, walkPhase: 0, moving: false };
-const airlock = { id: "airlock", name: "Heavy Airlock Exit", x: 450, y: 54, w: 160, h: 42 };
+let roomIdx = 0;
+let score = 0;
+let lives = CURRICULUM_CONFIG.maxLives;
+let solvedIds = [];
+let hintedIds = [];
+let claimedHeartIds = [];
+let activeObj = null;
+let selectedMcqIdx = null;
+let typedAnswer = "";
+let nearbyTarget = null;
+let modalOpen = false;
+let doorOpenProgress = 0;
 
-// Ambient floating dust/quantum motes
-const motes = Array.from({ length: 28 }, () => ({
+const player = { x: 450, y: 430, r: 16, speed: 3.5, targetX: null, targetY: null, facing: -Math.PI / 2, walkPhase: 0, moving: false };
+const airlock = { id: "airlock", kind: "airlock", name: "Heavy Airlock Exit", x: 450, y: 54, w: 160, h: 42 };
+
+const motes = Array.from({ length: 24 }, () => ({
     x: Math.random() * 820 + 40,
     y: Math.random() * 400 + 70,
     r: Math.random() * 2 + 1,
@@ -581,8 +808,17 @@ const motes = Array.from({ length: 28 }, () => ({
     vy: (Math.random() - 0.5) * 0.4
 }));
 
-// Input Listeners
+// Keyboard + Touch Controls
 const keys = {};
+const touchDir = { up: false, down: false, left: false, right: false };
+
+function setTouchDir(dir, state) {
+    touchDir[dir] = state;
+    const btnMap = { up: "btnUp", down: "btnDown", left: "btnLeft", right: "btnRight" };
+    const el = document.getElementById(btnMap[dir]);
+    if (el) el.classList.toggle("pressed", state);
+}
+
 window.addEventListener("keydown", e => {
     keys[e.key.toLowerCase()] = true;
     if (!modalOpen && (e.key.toLowerCase() === "e" || e.key === " ") && nearbyTarget) {
@@ -593,21 +829,37 @@ window.addEventListener("keydown", e => {
 });
 window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
 
+function getRoomInteractables() {
+    const room = CURRICULUM_CONFIG.rooms[roomIdx];
+    const stations = room.stations.map(s => ({
+        ...s,
+        kind: "station",
+        w: s.visual === "core" ? 124 : 106,
+        h: s.visual === "core" ? 80 : 70
+    }));
+    const props = (room.props || []).map(p => ({
+        ...p,
+        kind: "prop",
+        w: 64,
+        h: 48
+    }));
+    return [...stations, ...props, airlock];
+}
+
 canvas.addEventListener("click", e => {
     if (modalOpen) return;
     const rect = canvas.getBoundingClientRect();
     const cx = (e.clientX - rect.left) * (canvas.width / rect.width);
     const cy = (e.clientY - rect.top) * (canvas.height / rect.height);
 
-    const stations = getActiveStations();
-    for (const st of [...stations, airlock]) {
-        if (Math.abs(cx - st.x) <= st.w / 2 + 14 && Math.abs(cy - st.y) <= st.h / 2 + 14) {
-            if (Math.hypot(player.x - st.x, player.y - st.y) < 125) {
-                interactWith(st);
+    for (const obj of getRoomInteractables()) {
+        if (Math.abs(cx - obj.x) <= obj.w / 2 + 12 && Math.abs(cy - obj.y) <= obj.h / 2 + 12) {
+            if (Math.hypot(player.x - obj.x, player.y - obj.y) < 120) {
+                interactWith(obj);
             } else {
-                player.targetX = st.x;
-                player.targetY = st.y + (st.y < 100 ? 60 : 62);
-                player.autoInteract = st;
+                player.targetX = obj.x;
+                player.targetY = obj.y + (obj.y < 100 ? 58 : 56);
+                player.autoInteract = obj;
             }
             return;
         }
@@ -617,20 +869,13 @@ canvas.addEventListener("click", e => {
     player.autoInteract = null;
 });
 
-function getActiveStations() {
-    return CURRICULUM_CONFIG.rooms[roomIdx].stations.map((s, idx) => ({
-        ...s,
-        ...STATION_SLOTS[idx % STATION_SLOTS.length]
-    }));
-}
-
 function updatePlayer() {
     if (modalOpen) return;
     let dx = 0, dy = 0;
-    if (keys["arrowup"] || keys["w"]) dy -= 1;
-    if (keys["arrowdown"] || keys["s"]) dy += 1;
-    if (keys["arrowleft"] || keys["a"]) dx -= 1;
-    if (keys["arrowright"] || keys["d"]) dx += 1;
+    if (keys["arrowup"] || keys["w"] || touchDir.up) dy -= 1;
+    if (keys["arrowdown"] || keys["s"] || touchDir.down) dy += 1;
+    if (keys["arrowleft"] || keys["a"] || touchDir.left) dx -= 1;
+    if (keys["arrowright"] || keys["d"] || touchDir.right) dx += 1;
 
     player.moving = false;
 
@@ -655,15 +900,13 @@ function updatePlayer() {
             if (player.autoInteract) {
                 const target = player.autoInteract;
                 player.autoInteract = null;
-                if (Math.hypot(player.x - target.x, player.y - target.y) < 135) interactWith(target);
+                if (Math.hypot(player.x - target.x, player.y - target.y) < 130) interactWith(target);
             }
         }
     }
 
-    // Proximity check
-    const allTargets = [...getActiveStations(), airlock];
-    let nearest = null, bestDist = 125;
-    for (const t of allTargets) {
+    let nearest = null, bestDist = 118;
+    for (const t of getRoomInteractables()) {
         const d = Math.hypot(player.x - t.x, player.y - t.y);
         if (d < bestDist) { bestDist = d; nearest = t; }
     }
@@ -672,7 +915,7 @@ function updatePlayer() {
     const pill = document.getElementById("promptPill");
     if (nearbyTarget) {
         pill.style.display = "block";
-        pill.innerText = `⚡ Inspect ${nearbyTarget.name} [Press E or Click]`;
+        pill.innerText = `⚡ Inspect ${nearbyTarget.name}`;
     } else {
         pill.style.display = "none";
     }
@@ -681,19 +924,19 @@ function updatePlayer() {
 function movePlayer(dx, dy) {
     const nx = Math.max(56, Math.min(canvas.width - 56, player.x + dx));
     const ny = Math.max(86, Math.min(canvas.height - 42, player.y + dy));
-    const stations = getActiveStations();
+    const obstacles = getRoomInteractables().filter(o => o.kind !== "airlock");
     let blockX = false, blockY = false;
 
-    for (const s of stations) {
-        if (Math.abs(nx - s.x) < s.w / 2 + player.r - 4 && Math.abs(player.y - s.y) < s.h / 2 + player.r - 4) blockX = true;
-        if (Math.abs(player.x - s.x) < s.w / 2 + player.r - 4 && Math.abs(ny - s.y) < s.h / 2 + player.r - 4) blockY = true;
+    for (const s of obstacles) {
+        if (Math.abs(nx - s.x) < s.w / 2 + player.r - 5 && Math.abs(player.y - s.y) < s.h / 2 + player.r - 5) blockX = true;
+        if (Math.abs(player.x - s.x) < s.w / 2 + player.r - 5 && Math.abs(ny - s.y) < s.h / 2 + player.r - 5) blockY = true;
     }
     if (!blockX) player.x = nx;
     if (!blockY) player.y = ny;
 }
 
 // ============================================================================
-// PROCEDURAL 2D LAB & HUMAN AVATAR RENDERER
+// 2D LAB RENDERER
 // ============================================================================
 let tick = 0;
 
@@ -703,7 +946,7 @@ function drawScene() {
     const pal = THEME_PALETTES[room.theme] || THEME_PALETTES["quantum-lab"];
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // 1. Deep Lab Floor & Metallic Tile Grid
+    // Floor & Grid
     ctx.fillStyle = pal.floor;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -716,13 +959,13 @@ function drawScene() {
         ctx.beginPath(); ctx.moveTo(36, y); ctx.lineTo(canvas.width - 36, y); ctx.stroke();
     }
 
-    // 2. Floor Energy Conduits connecting outer stations to Center Core
-    const stations = getActiveStations();
+    // Conduits from outer stations to center core
+    const stations = room.stations;
     const core = stations[4];
     if (core) {
         stations.slice(0, 4).forEach(st => {
             const isSolved = solvedIds.includes(st.id);
-            ctx.strokeStyle = isSolved ? "rgba(52, 211, 153, 0.45)" : "rgba(148, 163, 184, 0.18)";
+            ctx.strokeStyle = isSolved ? "rgba(52, 211, 153, 0.45)" : "rgba(148, 163, 184, 0.16)";
             ctx.lineWidth = 4;
             ctx.beginPath();
             ctx.moveTo(st.x, st.y);
@@ -730,7 +973,6 @@ function drawScene() {
             ctx.lineTo(core.x, core.y);
             ctx.stroke();
 
-            // Animated energy pulse traveling along solved conduit
             if (isSolved) {
                 const p = (tick * 0.6) % 1;
                 const px = st.x + (core.x - st.x) * p;
@@ -740,7 +982,7 @@ function drawScene() {
         });
     }
 
-    // 3. Armored Lab Perimeter Walls & Hazard Stripes
+    // Perimeter Walls
     ctx.strokeStyle = pal.wall;
     ctx.lineWidth = 14;
     ctx.strokeRect(32, 62, canvas.width - 64, canvas.height - 84);
@@ -748,14 +990,10 @@ function drawScene() {
     ctx.lineWidth = 2;
     ctx.strokeRect(39, 69, canvas.width - 78, canvas.height - 98);
 
-    // Decorative Side Server Racks
-    drawServerRack(44, 215, pal.primary);
-    drawServerRack(836, 215, pal.secondary);
+    // Airlock Door
+    drawAirlockDoor();
 
-    // 4. Sliding Mechanical Airlock Door (Top Center)
-    drawAirlockDoor(pal);
-
-    // 5. Click Walk Marker
+    // Walk Target Marker
     if (player.targetX !== null) {
         ctx.beginPath();
         ctx.arc(player.targetX, player.targetY, 6 + Math.sin(tick * 3) * 2, 0, Math.PI * 2);
@@ -764,53 +1002,41 @@ function drawScene() {
         ctx.stroke();
     }
 
-    // 6. Interactive Lab Machinery Stations
-    stations.forEach(st => drawStation(st, pal));
+    // Draw Distractor Props & Main Stations
+    getRoomInteractables().forEach(obj => {
+        if (obj.kind === "prop") drawProp(obj);
+        if (obj.kind === "station") drawStation(obj, pal);
+    });
 
-    // 7. Human Scientist Avatar
+    // Human Scientist Avatar
     drawHumanAvatar(pal);
 
-    // 8. Ambient Floating Quantum Motes
+    // Floating Quantum Motes
     motes.forEach(m => {
         m.x += m.vx; m.y += m.vy;
         if (m.x < 45 || m.x > canvas.width - 45) m.vx *= -1;
         if (m.y < 75 || m.y > canvas.height - 35) m.vy *= -1;
-        ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.13)";
         ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
     });
 }
 
-function drawServerRack(x, y, glowCol) {
-    ctx.fillStyle = "#0f172a";
-    ctx.strokeStyle = "#334155";
-    ctx.lineWidth = 1.5;
-    ctx.fillRect(x, y, 20, 80);
-    ctx.strokeRect(x, y, 20, 80);
-    for (let i = 0; i < 6; i++) {
-        ctx.fillStyle = (i + Math.floor(tick * 2)) % 3 === 0 ? glowCol : "#1e293b";
-        ctx.fillRect(x + 4, y + 8 + i * 11, 12, 5);
-    }
-}
-
-function drawAirlockDoor(pal) {
+function drawAirlockDoor() {
     const isNear = nearbyTarget && nearbyTarget.id === "airlock";
     const dw = airlock.w, dh = 26;
     const leftX = airlock.x - dw / 2;
 
-    // Door Frame
     ctx.fillStyle = "#070b14";
     ctx.fillRect(leftX - 8, 44, dw + 16, dh + 6);
     ctx.strokeStyle = isNear ? "#34d399" : "#475569";
     ctx.lineWidth = isNear ? 3 : 2;
     ctx.strokeRect(leftX - 8, 44, dw + 16, dh + 6);
 
-    // Left & Right Sliding Blast Doors
     const slide = doorOpenProgress * (dw / 2 - 8);
     ctx.fillStyle = "#1e293b";
     ctx.fillRect(leftX, 47, dw / 2 - slide, dh);
     ctx.fillRect(airlock.x + slide, 47, dw / 2 - slide, dh);
 
-    // Door Seam & Locking Lights
     ctx.strokeStyle = "#34d399";
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -818,22 +1044,69 @@ function drawAirlockDoor(pal) {
     ctx.moveTo(airlock.x + slide, 47); ctx.lineTo(airlock.x + slide, 47 + dh);
     ctx.stroke();
 
-    // Label
     ctx.fillStyle = "#ecfdf5";
     ctx.font = "bold 11px Segoe UI, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText("🔐 AIRLOCK EXIT", airlock.x, 37);
 }
 
+function drawProp(prop) {
+    const isNear = nearbyTarget && nearbyTarget.id === prop.id;
+    const isMed = prop.visual === "prop-med";
+    const borderCol = isNear ? "#38bdf8" : (isMed ? "#f87171" : "#475569");
+
+    if (isNear) {
+        ctx.beginPath();
+        ctx.ellipse(prop.x, prop.y, prop.w / 2 + 14, prop.h / 2 + 14, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(56, 189, 248, 0.1)";
+        ctx.fill();
+        ctx.strokeStyle = "#38bdf8";
+        ctx.setLineDash([4, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+    }
+
+    ctx.fillStyle = "#0f172a";
+    ctx.strokeStyle = borderCol;
+    ctx.lineWidth = isNear ? 2.5 : 1.5;
+    ctx.beginPath();
+    ctx.roundRect(prop.x - prop.w / 2, prop.y - prop.h / 2, prop.w, prop.h, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner prop icon detail
+    ctx.save();
+    ctx.translate(prop.x, prop.y);
+    if (prop.visual === "prop-tank") {
+        ctx.fillStyle = "#0284c7";
+        ctx.beginPath(); ctx.arc(-10, 0, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(10, 0, 8, 0, Math.PI * 2); ctx.fill();
+    } else if (prop.visual === "prop-med") {
+        ctx.fillStyle = "#f87171";
+        ctx.fillRect(-3, -10, 6, 20);
+        ctx.fillRect(-10, -3, 20, 6);
+    } else {
+        ctx.fillStyle = "#64748b";
+        ctx.fillRect(-18, -10, 36, 4);
+        ctx.fillRect(-18, -2, 36, 4);
+        ctx.fillRect(-18, 6, 36, 4);
+    }
+    ctx.restore();
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "600 10px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(prop.name, prop.x, prop.y - prop.h / 2 - 6);
+}
+
 function drawStation(st, pal) {
     const isSolved = solvedIds.includes(st.id);
     const isNear = nearbyTarget && nearbyTarget.id === st.id;
-    const accent = isSolved ? "#34d399" : (st.type === "clue" ? "#fbbf24" : (st.type === "code" ? pal.secondary : pal.primary));
+    const accent = isSolved ? "#34d399" : (st.type === "clue" ? "#fbbf24" : (st.visual === "core" ? pal.secondary : pal.primary));
 
-    // Proximity Sensor Halo
     if (isNear) {
         ctx.beginPath();
-        ctx.ellipse(st.x, st.y, st.w / 2 + 20, st.h / 2 + 20, 0, 0, Math.PI * 2);
+        ctx.ellipse(st.x, st.y, st.w / 2 + 18, st.h / 2 + 18, 0, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(56, 189, 248, 0.12)";
         ctx.fill();
         ctx.strokeStyle = accent;
@@ -843,13 +1116,11 @@ function drawStation(st, pal) {
         ctx.setLineDash([]);
     }
 
-    // Machine Base Drop Shadow
     ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
     ctx.beginPath();
-    ctx.roundRect(st.x - st.w / 2 + 5, st.y - st.h / 2 + 6, st.w, st.h, 10);
+    ctx.roundRect(st.x - st.w / 2 + 4, st.y - st.h / 2 + 5, st.w, st.h, 10);
     ctx.fill();
 
-    // Outer Metallic Chassis
     ctx.fillStyle = "#111827";
     ctx.strokeStyle = accent;
     ctx.lineWidth = isNear ? 3 : 2;
@@ -858,77 +1129,67 @@ function drawStation(st, pal) {
     ctx.fill();
     ctx.stroke();
 
-    // Inner Dark Screen Viewport
     ctx.fillStyle = "#060b14";
     ctx.beginPath();
-    ctx.roundRect(st.x - st.w / 2 + 8, st.y - st.h / 2 + 8, st.w - 16, st.h - 16, 6);
+    ctx.roundRect(st.x - st.w / 2 + 7, st.y - st.h / 2 + 7, st.w - 14, st.h - 14, 6);
     ctx.fill();
 
-    // Unique Visual Prop Inside Each Machine
     ctx.save();
     ctx.translate(st.x, st.y);
     if (st.visual === "crystal") {
-        // Rotating Holographic Crystal Diamond
         ctx.rotate(Math.sin(tick) * 0.25);
         ctx.strokeStyle = accent;
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(0, -16); ctx.lineTo(14, 0); ctx.lineTo(0, 16); ctx.lineTo(-14, 0); ctx.closePath();
+        ctx.moveTo(0, -14); ctx.lineTo(12, 0); ctx.lineTo(0, 14); ctx.lineTo(-12, 0); ctx.closePath();
         ctx.stroke();
-    } else if (st.visual === "probe" || st.visual === "tank") {
-        // Animated Particle Chamber
+    } else if (st.visual === "probe") {
         for (let i = -1; i <= 1; i++) {
-            const ox = Math.cos(tick * 2 + i) * 14;
-            const oy = Math.sin(tick * 2.5 + i) * 8;
+            const ox = Math.cos(tick * 2 + i) * 13;
+            const oy = Math.sin(tick * 2.5 + i) * 7;
             ctx.fillStyle = accent;
-            ctx.beginPath(); ctx.arc(ox, oy, 4, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(ox, oy, 3.8, 0, Math.PI * 2); ctx.fill();
         }
     } else if (st.visual === "coil") {
-        // Oscilloscope Waveform
         ctx.strokeStyle = "#fbbf24";
         ctx.lineWidth = 2;
         ctx.beginPath();
-        for (let x = -28; x <= 28; x += 4) {
-            const y = Math.sin(x * 0.2 + tick * 4) * 9;
-            if (x === -28) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        for (let x = -25; x <= 25; x += 4) {
+            const y = Math.sin(x * 0.2 + tick * 4) * 8;
+            if (x === -25) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.stroke();
     } else if (st.visual === "core") {
-        // Quantum Reactor Rings
         ctx.strokeStyle = accent;
         ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(0, 0, 18 + Math.sin(tick * 2) * 2, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fillStyle = accent; ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, 16 + Math.sin(tick * 2) * 2, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fillStyle = accent; ctx.fill();
     } else {
-        // Lattice Grid Matrix
         ctx.fillStyle = accent;
-        for (let gx = -16; gx <= 16; gx += 16) {
-            for (let gy = -10; gy <= 10; gy += 10) {
-                ctx.beginPath(); ctx.arc(gx, gy, 2.5, 0, Math.PI * 2); ctx.fill();
+        for (let gx = -14; gx <= 14; gx += 14) {
+            for (let gy = -9; gy <= 9; gy += 9) {
+                ctx.beginPath(); ctx.arc(gx, gy, 2.3, 0, Math.PI * 2); ctx.fill();
             }
         }
     }
     ctx.restore();
 
-    // Corner Status LED
     ctx.beginPath();
-    ctx.arc(st.x + st.w / 2 - 10, st.y - st.h / 2 + 10, 4, 0, Math.PI * 2);
+    ctx.arc(st.x + st.w / 2 - 9, st.y - st.h / 2 + 9, 4, 0, Math.PI * 2);
     ctx.fillStyle = isSolved ? "#34d399" : "#f87171";
     ctx.fill();
 
-    // Floating Nameplate
     ctx.fillStyle = isSolved ? "#a7f3d0" : "#f8fafc";
-    ctx.font = "bold 11.5px Segoe UI, sans-serif";
+    ctx.font = "bold 11px Segoe UI, sans-serif";
     ctx.textAlign = "center";
     const tag = st.type === "clue" ? " [CLUE]" : (isSolved ? ` [${st.digit}]` : "");
-    ctx.fillText(st.name + tag, st.x, st.y - st.h / 2 - 9);
+    ctx.fillText(st.name + tag, st.x, st.y - st.h / 2 - 8);
 }
 
 function drawHumanAvatar(pal) {
     ctx.save();
     ctx.translate(player.x, player.y);
 
-    // Ground Contact Shadow
     ctx.beginPath();
     ctx.ellipse(0, 10, 15, 9, 0, 0, Math.PI * 2);
     ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
@@ -938,47 +1199,29 @@ function drawHumanAvatar(pal) {
 
     const stride = player.moving ? Math.sin(player.walkPhase) * 6 : 0;
 
-    // Animated Shoes / Feet
     ctx.fillStyle = "#1e293b";
     ctx.beginPath(); ctx.ellipse(stride, -7, 6, 3.5, 0, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.ellipse(-stride, 7, 6, 3.5, 0, 0, Math.PI * 2); ctx.fill();
 
-    // Swinging Arms (White Lab Coat Sleeves)
     ctx.fillStyle = "#e2e8f0";
     ctx.strokeStyle = "#64748b";
     ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.ellipse(-stride * 0.8, -14, 7, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(stride * 0.8, 14, 7, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-    // Torso (Crisp White Lab Coat + Blue Shirt Collar)
     ctx.fillStyle = "#f8fafc";
     ctx.strokeStyle = pal.primary;
     ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 11, 15, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 0, 11, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-    // Human Head
-    ctx.beginPath();
-    ctx.arc(2, 0, 9.5, 0, Math.PI * 2);
-    ctx.fillStyle = "#fdba74";
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(2, 0, 9.5, 0, Math.PI * 2); ctx.fillStyle = "#fdba74"; ctx.fill();
 
-    // Dark Hair (Back of Head)
-    ctx.beginPath();
-    ctx.arc(0, 0, 9.8, Math.PI * 0.55, Math.PI * 1.45);
-    ctx.fillStyle = "#1e293b";
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, 9.8, Math.PI * 0.55, Math.PI * 1.45); ctx.fillStyle = "#1e293b"; ctx.fill();
 
-    // Protective Lab Safety Goggles
     ctx.fillStyle = "#0284c7";
     ctx.strokeStyle = "#e0f2fe";
     ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.roundRect(6, -6.5, 5, 13, 2);
-    ctx.fill();
-    ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(6, -6.5, 5, 13, 2); ctx.fill(); ctx.stroke();
 
     ctx.restore();
 }
@@ -990,7 +1233,7 @@ function loop() {
 }
 
 // ============================================================================
-// INTERACTION, MODALS & PROGRESSION LOGIC
+// INTERACTIONS, ON-SCREEN KEYBOARD, HINTS & HEARTS LOGIC
 // ============================================================================
 function triggerNearby() {
     if (nearbyTarget) interactWith(nearbyTarget);
@@ -998,7 +1241,7 @@ function triggerNearby() {
 
 function interactWith(obj) {
     sfx.open();
-    if (obj.id === "airlock") {
+    if (obj.kind === "airlock") {
         modalOpen = true;
         document.getElementById("keyDisplay").value = "";
         document.getElementById("airlockFb").style.display = "none";
@@ -1006,100 +1249,244 @@ function interactWith(obj) {
         return;
     }
 
-    activeStation = obj;
+    activeObj = obj;
     modalOpen = true;
-    document.getElementById("modalTitle").innerText = obj.name;
-    const body = document.getElementById("modalBody");
-    const fb = document.getElementById("stationFb");
-    const vBtn = document.getElementById("verifyBtn");
-    const sub = document.getElementById("modalSub");
+    selectedMcqIdx = null;
+    typedAnswer = "";
 
-    fb.style.display = "none";
-    body.innerHTML = "";
+    const titleEl = document.getElementById("modalTitle");
+    const bodyEl = document.getElementById("modalBody");
+    const verifyBtn = document.getElementById("verifyBtn");
+    const hintBtn = document.getElementById("hintBtn");
+    const hintBox = document.getElementById("hintBox");
+    const fbEl = document.getElementById("stationFb");
 
+    titleEl.innerText = obj.name;
+    bodyEl.innerHTML = "";
+    fbEl.style.display = "none";
+    hintBox.style.display = "none";
+
+    // Case 1: Distractor Prop (with potential hidden heart)
+    if (obj.kind === "prop") {
+        verifyBtn.style.display = "none";
+        hintBtn.style.display = "none";
+        bodyEl.innerHTML = `<p style="margin:0; line-height:1.6;">${obj.desc}</p>`;
+
+        if (obj.hasHeart && !claimedHeartIds.includes(obj.id)) {
+            claimedHeartIds.push(obj.id);
+            if (lives < CURRICULUM_CONFIG.maxLives) {
+                lives++;
+                sfx.heart();
+                updateHudHearts();
+                showFb("stationFb", "❤️ BONUS ITEM FOUND! You recovered +1 Heart Life!", "ok");
+            } else {
+                sfx.ok();
+                score += 5;
+                document.getElementById("scoreVal").innerText = score;
+                showFb("stationFb", "❤️ BONUS ITEM FOUND! Your hearts are already full, so you gained +5 Bonus Points!", "ok");
+            }
+        }
+        document.getElementById("stationModal").style.display = "flex";
+        return;
+    }
+
+    // Case 2: Security Clue Station
     if (obj.type === "clue") {
-        sub.style.display = "none";
-        body.style.whiteSpace = "pre-line";
-        body.style.lineHeight = "1.55";
-        body.innerText = obj.text;
-        vBtn.style.display = "none";
+        verifyBtn.style.display = "none";
+        hintBtn.style.display = "none";
+        bodyEl.style.whiteSpace = "pre-line";
+        bodyEl.innerText = obj.text;
         if (!solvedIds.includes(obj.id)) {
             solvedIds.push(obj.id);
             updateChips();
         }
-    } else {
-        sub.style.display = "block";
-        body.style.whiteSpace = "normal";
-        body.style.lineHeight = "2.1";
-        let html = obj.template;
-        obj.options.forEach((opts, i) => {
-            let sel = `<select id="opt-${i}"><option value="">-- select --</option>`;
-            opts.forEach(o => sel += `<option value="${o}">${o}</option>`);
-            sel += `</select>`;
-            html = html.replace(`[blank${i}]`, sel);
-        });
-        body.innerHTML = html;
-
-        if (solvedIds.includes(obj.id)) {
-            obj.answers.forEach((ans, i) => {
-                const el = document.getElementById(`opt-${i}`);
-                el.value = ans;
-                el.disabled = true;
-            });
-            vBtn.style.display = "none";
-            showFb("stationFb", `Station calibrated! Decrypted digit: ${obj.digit}`, "ok");
-        } else {
-            vBtn.style.display = "inline-block";
-        }
-    }
-    document.getElementById("stationModal").style.display = "flex";
-}
-
-function verifyStation() {
-    if (!activeStation || activeStation.type === "clue") return;
-    let complete = true, correct = true;
-
-    activeStation.answers.forEach((ans, i) => {
-        const val = document.getElementById(`opt-${i}`).value;
-        if (!val) complete = false;
-        if (val !== ans) correct = false;
-    });
-
-    if (!complete) {
-        sfx.bad();
-        showFb("stationFb", "Please fill in all dropdown blanks before running diagnostics.", "err");
+        document.getElementById("stationModal").style.display = "flex";
         return;
     }
 
-    if (correct) {
+    // Case 3: Question Station (MCQ or Typed Fill-in-the-Blank)
+    bodyEl.style.whiteSpace = "normal";
+    const isSolved = solvedIds.includes(obj.id);
+
+    // Show Hint status
+    if (hintedIds.includes(obj.id)) {
+        hintBox.innerText = "💡 Hint: " + obj.hint;
+        hintBox.style.display = "block";
+        hintBtn.disabled = true;
+    } else {
+        hintBtn.disabled = isSolved;
+    }
+
+    if (obj.type === "mcq") {
+        let html = `<div style="font-weight:600; margin-bottom:10px;">${obj.question}</div><div class="mcq-list">`;
+        obj.choices.forEach((choice, idx) => {
+            const cls = isSolved && idx === obj.correctIndex ? "mcq-option correct" : "mcq-option";
+            const dis = isSolved ? "disabled" : "";
+            html += `<button class="${cls}" id="mcq-${idx}" ${dis} onclick="selectMcq(${idx})">${String.fromCharCode(65 + idx)}. ${choice}</button>`;
+        });
+        html += `</div>`;
+        bodyEl.innerHTML = html;
+    } else if (obj.type === "fill") {
+        const displayWord = isSolved ? obj.acceptedAnswers[0].toUpperCase() : "________";
+        const boxCls = isSolved ? "typed-blank-box locked" : "typed-blank-box";
+        let html = `
+            <div style="font-size:1.05rem; line-height:1.9;">
+                ${obj.promptBefore}
+                <span class="${boxCls}" id="typedBlankDisplay">${displayWord}</span>
+                ${obj.promptAfter}
+            </div>
+        `;
+        if (!isSolved) {
+            html += buildVirtualKeyboardHtml();
+        }
+        bodyEl.innerHTML = html;
+    }
+
+    if (isSolved) {
+        verifyBtn.style.display = "none";
+        hintBtn.style.display = "none";
+        showFb("stationFb", `Station calibrated! Unlocked Digit: ${obj.digit}`, "ok");
+    } else {
+        verifyBtn.style.display = "inline-block";
+        hintBtn.style.display = "inline-block";
+    }
+
+    document.getElementById("stationModal").style.display = "flex";
+}
+
+function selectMcq(idx) {
+    sfx.key();
+    selectedMcqIdx = idx;
+    document.querySelectorAll(".mcq-option").forEach((btn, i) => {
+        btn.classList.toggle("selected", i === idx);
+    });
+}
+
+// Custom On-Screen QWERTY Keyboard (for iPad / Android compatibility)
+function buildVirtualKeyboardHtml() {
+    const rows = [
+        ["Q","W","E","R","T","Y","U","I","O","P"],
+        ["A","S","D","F","G","H","J","K","L"],
+        ["Z","X","C","V","B","N","M"]
+    ];
+    let html = `<div class="virtual-kb">`;
+    rows.forEach(r => {
+        html += `<div class="kb-row">`;
+        r.forEach(ch => {
+            html += `<button type="button" class="kb-key" onclick="kbType('${ch}')">${ch}</button>`;
+        });
+        html += `</div>`;
+    });
+    html += `
+        <div class="kb-row">
+            <button type="button" class="kb-key wide" onclick="kbClear()">CLEAR</button>
+            <button type="button" class="kb-key space" onclick="kbType(' ')">SPACE</button>
+            <button type="button" class="kb-key wide" onclick="kbBackspace()">⌫ DEL</button>
+        </div>
+    </div>`;
+    return html;
+}
+
+function kbType(ch) {
+    sfx.key();
+    if (typedAnswer.length < 22) {
+        typedAnswer += ch;
+        updateTypedDisplay();
+    }
+}
+function kbBackspace() {
+    sfx.key();
+    typedAnswer = typedAnswer.slice(0, -1);
+    updateTypedDisplay();
+}
+function kbClear() {
+    sfx.key();
+    typedAnswer = "";
+    updateTypedDisplay();
+}
+function updateTypedDisplay() {
+    const el = document.getElementById("typedBlankDisplay");
+    if (el) el.innerText = typedAnswer.length > 0 ? typedAnswer : "________";
+}
+
+function useHint() {
+    if (!activeObj || hintedIds.includes(activeObj.id)) return;
+    sfx.open();
+    hintedIds.push(activeObj.id);
+    score = Math.max(0, score - CURRICULUM_CONFIG.hintPenalty);
+    document.getElementById("scoreVal").innerText = score;
+
+    const hintBox = document.getElementById("hintBox");
+    hintBox.innerText = "💡 Hint: " + activeObj.hint;
+    hintBox.style.display = "block";
+    document.getElementById("hintBtn").disabled = true;
+}
+
+function verifyStation() {
+    if (!activeObj || activeObj.kind !== "station") return;
+    let isCorrect = false;
+
+    if (activeObj.type === "mcq") {
+        if (selectedMcqIdx === null) {
+            sfx.bad();
+            showFb("stationFb", "Please select an option (A, B, C, or D) first.", "err");
+            return;
+        }
+        isCorrect = (selectedMcqIdx === activeObj.correctIndex);
+    } else if (activeObj.type === "fill") {
+        const cleaned = typedAnswer.trim().toLowerCase();
+        if (!cleaned) {
+            sfx.bad();
+            showFb("stationFb", "Use the on-screen keyboard to type your answer first.", "err");
+            return;
+        }
+        isCorrect = activeObj.acceptedAnswers.some(ans => ans.toLowerCase() === cleaned);
+    }
+
+    if (isCorrect) {
         sfx.ok();
         score += CURRICULUM_CONFIG.pointsPerQuestion;
-        solvedIds.push(activeStation.id);
+        solvedIds.push(activeObj.id);
         document.getElementById("scoreVal").innerText = score;
-        activeStation.answers.forEach((_, i) => document.getElementById(`opt-${i}`).disabled = true);
         document.getElementById("verifyBtn").style.display = "none";
-        showFb("stationFb", `Diagnostic Verified! (+${CURRICULUM_CONFIG.pointsPerQuestion} pts) — Unlocked Digit: ${activeStation.digit}`, "ok");
+        document.getElementById("hintBtn").style.display = "none";
+
+        if (activeObj.type === "mcq") {
+            document.querySelectorAll(".mcq-option").forEach((b, i) => {
+                b.disabled = true;
+                if (i === activeObj.correctIndex) b.classList.add("correct");
+            });
+        } else {
+            const disp = document.getElementById("typedBlankDisplay");
+            if (disp) disp.classList.add("locked");
+            const kb = document.querySelector(".virtual-kb");
+            if (kb) kb.style.display = "none";
+        }
+
+        showFb("stationFb", `Correct! (+${CURRICULUM_CONFIG.pointsPerQuestion} pts) — Unlocked Digit: ${activeObj.digit}`, "ok");
         updateChips();
     } else {
         sfx.bad();
         score = Math.max(0, score - CURRICULUM_CONFIG.penaltyPerMistake);
-        hazards += 1;
+        lives = Math.max(0, lives - 1);
         document.getElementById("scoreVal").innerText = score;
-        document.getElementById("hazardsVal").innerText = hazards;
-        showFb("stationFb", `Incorrect analysis! (-${CURRICULUM_CONFIG.penaltyPerMistake} pts, +1 Hazard). Review your concepts and try again.`, "err");
-        if (hazards >= CURRICULUM_CONFIG.maxHazards) {
-            setTimeout(() => { closeModals(); showGameOver(); }, 900);
+        updateHudHearts();
+        showFb("stationFb", `Incorrect! (-1 ❤️ Life, -${CURRICULUM_CONFIG.penaltyPerMistake} pts). Try again or use a hint!`, "err");
+
+        if (lives <= 0) {
+            setTimeout(() => { closeModals(); showGameOver(); }, 950);
         }
     }
 }
 
+// Airlock Keypad
 function pressNum(n) {
-    sfx.open();
+    sfx.key();
     const inp = document.getElementById("keyDisplay");
     if (inp.value.length < 4) inp.value += n;
 }
 function clearNum() {
-    sfx.open();
+    sfx.key();
     document.getElementById("keyDisplay").value = "";
     document.getElementById("airlockFb").style.display = "none";
 }
@@ -1115,7 +1502,6 @@ function checkAirlock() {
     if (val === room.unlockCode) {
         sfx.unlock();
         showFb("airlockFb", "AIRLOCK UNLOCKED! Doors opening...", "ok");
-        // Animate sliding door open
         const doorAnim = setInterval(() => {
             doorOpenProgress = Math.min(1, doorOpenProgress + 0.08);
             if (doorOpenProgress >= 1) clearInterval(doorAnim);
@@ -1137,14 +1523,20 @@ function checkAirlock() {
         }, 1050);
     } else {
         sfx.bad();
-        hazards += 1;
-        document.getElementById("hazardsVal").innerText = hazards;
+        lives = Math.max(0, lives - 1);
+        updateHudHearts();
         document.getElementById("keyDisplay").value = "";
-        showFb("airlockFb", "INVALID CODE! (+1 Hazard). Inspect the Clue station in this room.", "err");
-        if (hazards >= CURRICULUM_CONFIG.maxHazards) {
-            setTimeout(() => { closeModals(); showGameOver(); }, 900);
+        showFb("airlockFb", "INVALID CODE! (-1 ❤️ Life). Check the Clue station in this room.", "err");
+        if (lives <= 0) {
+            setTimeout(() => { closeModals(); showGameOver(); }, 950);
         }
     }
+}
+
+function updateHudHearts() {
+    const full = "❤️".repeat(lives);
+    const empty = "🖤".repeat(Math.max(0, CURRICULUM_CONFIG.maxLives - lives));
+    document.getElementById("heartsVal").innerText = full + empty;
 }
 
 function showFb(id, msg, cls) {
@@ -1175,8 +1567,9 @@ function loadRoom() {
     document.getElementById("roomTitle").innerText = room.title;
     document.getElementById("roomDesc").innerText = room.desc;
     document.getElementById("maxScoreVal").innerText = calcMaxScore();
+    updateHudHearts();
 
-    player.x = 450; player.y = 425;
+    player.x = 450; player.y = 430;
     player.targetX = null; player.targetY = null;
     player.facing = -Math.PI / 2;
     updateChips();
@@ -1201,8 +1594,8 @@ function showGameOver() {
 }
 
 function restartRoom() {
-    hazards = 0;
-    document.getElementById("hazardsVal").innerText = hazards;
+    lives = CURRICULUM_CONFIG.maxLives;
+    updateHudHearts();
     const ids = CURRICULUM_CONFIG.rooms[roomIdx].stations.map(s => s.id);
     solvedIds = solvedIds.filter(id => !ids.includes(id));
     document.getElementById("gameOverView").style.display = "none";
@@ -1210,7 +1603,7 @@ function restartRoom() {
     loadRoom();
 }
 
-// Boot
+// Start Game
 loadRoom();
 loop();
 </script>
