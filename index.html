@@ -71,6 +71,7 @@
             font-size: 0.88rem;
             font-weight: 600;
         }
+        .hearts-display { letter-spacing: 2px; font-size: 0.95rem; }
         .btn-icon {
             background: #1e293b; border: 1px solid rgba(56, 189, 248, 0.35);
             color: var(--text-main); padding: 5px 10px; border-radius: 7px;
@@ -340,8 +341,8 @@
             <h1 id="roomTitle">Loading...</h1>
         </div>
         <div class="hud-stats">
+            <div class="stat-pill">Lives: <span id="heartsVal" class="hearts-display">❤️❤️❤️❤️❤️</span></div>
             <div class="stat-pill">Score: <span id="scoreVal" style="color: var(--accent-green);">0</span> / 90</div>
-            <div class="stat-pill">Hazards: <span id="hazardsVal" style="color: var(--accent-red);">0</span> / 5</div>
             <button class="btn-icon" id="sfxBtn" onclick="toggleSfx()">🔊 SFX: ON</button>
         </div>
     </div>
@@ -369,7 +370,7 @@
         </div>
 
         <div class="bottom-deck">
-            <span class="telemetry-label">Decrypted Telemetry (Use WASD or Arrow keys to move, E/Space to inspect):</span>
+            <span class="telemetry-label">Decrypted Telemetry (WASD / Arrow keys to move, E / Space to inspect equipment &amp; search for hidden hearts):</span>
             <div class="chips" id="digitChips"></div>
         </div>
     </div>
@@ -377,7 +378,7 @@
     <div id="gameOverView" class="end-screen">
         <h2 style="color: var(--accent-red); font-size: 1.9rem;">⚠️ CONTAINMENT BREACH</h2>
         <p style="color: #cbd5e1; max-width: 480px; margin: 0 auto 20px auto;">
-            Simulator instability reached 5 hazards. Safety protocols have locked down the chamber.
+            You ran out of lives! Safety protocols have locked down the chamber.
         </p>
         <button class="btn btn-red" onclick="restartRoom()">Reboot Current Chamber</button>
     </div>
@@ -394,7 +395,7 @@
     </div>
 </div>
 
-<!-- Diagnostic Terminal Modal -->
+<!-- Diagnostic / Prop Modal -->
 <div class="modal-backdrop" id="artifactModal">
     <div class="modal-box">
         <div class="modal-top">
@@ -448,6 +449,7 @@
 // ============================================================================
 const DEBUG_SHOW_WALLS = false; // Shows red outlines around all forbidden zones & hitboxes
 const DEV_MODE = false;         // Lets you open any airlock door immediately without solving questions
+const MAX_LIVES = 5;
 
 // ============================================================================
 // GAME DATA & SYLLABUS CONTENT (MATCHED TO room1.jpg, room2.jpg, room3.jpg)
@@ -460,16 +462,11 @@ const gameData = [
         simLabel: "SIM: SOLID LATTICE",
         bgImage: "room1.jpg",
         accent: "#38bdf8",
-        desc: "Use WASD or Arrow keys to move around the lab and press E near each glowing station to stabilize the solid particle lattice!",
+        desc: "Use WASD or Arrow keys to move around the lab and press E near each station (or distractor equipment!) to stabilize the solid lattice and find hidden hearts.",
         unlockCode: "3124",
         spawnX: 450,
         spawnY: 440,
-        blockedZones: [
-            { x: 175, y: 80,  w: 105, h: 65 },  // Top-left computer desk
-            { x: 560, y: 65,  w: 235, h: 75 },  // Top-right pipes & server rack
-            { x: 40,  y: 235, w: 72,  h: 115 }, // Far-left cyan containment pod
-            { x: 788, y: 235, w: 72,  h: 115 }  // Far-right cyan containment pod
-        ],
+        blockedZones: [],
         artifacts: [
             {
                 id: "a1", name: "Crystal Lattice Scanner", type: "q", digit: 3,
@@ -504,6 +501,14 @@ const gameData = [
                 options: [["vibrational", "random straight-line", "sliding"], ["fixed", "constantly shifting", "widely spaced"]],
                 answers: ["vibrational", "fixed"]
             }
+        ],
+        props: [
+            { id: "p1_1", name: "Monitoring Desk", x: 228, y: 112, solidRadius: 34, desc: "Routine temperature logs scroll across the triple monitors. All crystal sensors remain locked in standby.", hasHeart: false },
+            { id: "p1_2", name: "Wall First-Aid Kit", x: 325, y: 95, solidRadius: 20, desc: "A sealed emergency medical cabinet mounted beside the airlock door.", hasHeart: false },
+            { id: "p1_3", name: "Coolant Pipe Array", x: 645, y: 102, solidRadius: 32, desc: "Pressurized blue coolant hums steadily along the wall pipes to keep the solid lattice chilled.", hasHeart: false },
+            { id: "p1_4", name: "Data Server Tower", x: 765, y: 105, solidRadius: 28, desc: "Blinking LEDs log calibration telemetry from previous lab shifts.", hasHeart: false },
+            { id: "p1_5", name: "West Containment Pod", x: 76, y: 290, solidRadius: 34, desc: "A glowing cyan stasis cylinder holding reserve solid-state mineral samples.", hasHeart: false },
+            { id: "p1_6", name: "East Containment Pod", x: 824, y: 290, solidRadius: 34, desc: "An auxiliary cryo-pod humming quietly with frost forming along its glass rim.", hasHeart: false }
         ]
     },
     {
@@ -513,19 +518,11 @@ const gameData = [
         simLabel: "SIM: FLUID & DIFFUSION",
         bgImage: "room2.jpg",
         accent: "#2dd4bf",
-        desc: "Liquid and gas simulations are flickering chaotically. Move to the chamber sensors with WASD or Arrow keys to restore flow and diffusion!",
+        desc: "Liquid and gas simulations are flickering chaotically. Inspect the sensors—and search the lab equipment for hidden hearts!",
         unlockCode: "6725",
         spawnX: 450,
         spawnY: 435,
-        blockedZones: [
-            { x: 265, y: 65,  w: 65,  h: 75 },  // Top-left bio-plant cylinder
-            { x: 590, y: 65,  w: 230, h: 85 },  // Top-right server racks & pump
-            { x: 40,  y: 225, w: 105, h: 75 },  // Far-left orange control box
-            { x: 405, y: 282, w: 92,  h: 62 },  // Center mini console desk
-            { x: 270, y: 365, w: 85,  h: 90 },  // Bottom-left bell jar dome
-            { x: 745, y: 365, w: 100, h: 95 },  // Bottom-right server racks
-            { x: 790, y: 235, w: 70,  h: 85 }   // Far-right wall terminal
-        ],
+        blockedZones: [],
         artifacts: [
             {
                 id: "b1", name: "Liquid Flow Sensor", type: "q", digit: 6,
@@ -560,6 +557,15 @@ const gameData = [
                 options: [["farther", "closer", "more tightly"], ["faster", "slower", "only by vibrating"]],
                 answers: ["farther", "faster"]
             }
+        ],
+        props: [
+            { id: "p2_1", name: "Bio-Plant Cylinder", x: 298, y: 102, solidRadius: 30, desc: "An oxygen-producing terrarium absorbing trace gases from the chamber air.", hasHeart: false },
+            { id: "p2_2", name: "North Server Racks", x: 640, y: 105, solidRadius: 34, desc: "Twin diagnostic towers storing fluid dynamics logs and pressure readouts.", hasHeart: false },
+            { id: "p2_3", name: "Turbine Flow Pump", x: 768, y: 112, solidRadius: 36, desc: "A heavy blue rotary pump circulating liquid coolants through the subfloor.", hasHeart: false },
+            { id: "p2_4", name: "Pressure Valve Console", x: 92, y: 262, solidRadius: 36, desc: "An older brass-plated regulator panel buzzing softly with electric coils.", hasHeart: false },
+            { id: "p2_5", name: "Vacuum Bell Jar", x: 312, y: 405, solidRadius: 34, desc: "A sealed glass dome used to test how gas particles expand under low pressure.", hasHeart: false },
+            { id: "p2_6", name: "East Wall Terminal", x: 822, y: 278, solidRadius: 28, desc: "A backup wall screen displaying steady diffusion rates across the lab.", hasHeart: false },
+            { id: "p2_7", name: "South Server Racks", x: 795, y: 410, solidRadius: 38, desc: "Redundant backup drives humming away in the lower-right corner.", hasHeart: false }
         ]
     },
     {
@@ -569,18 +575,11 @@ const gameData = [
         simLabel: "SIM: BROWNIAN & PRESSURE",
         bgImage: "room3.jpg",
         accent: "#c084fc",
-        desc: "Final containment settings are unstable. Navigate to each console and calibrate compressibility and Brownian motion!",
+        desc: "Final containment settings are unstable. Calibrate the consoles—and check nearby lab equipment for hidden hearts!",
         unlockCode: "4198",
         spawnX: 350,
         spawnY: 440,
-        blockedZones: [
-            { x: 65,  y: 75,  w: 105, h: 85 },  // Top-left purple dual pods
-            { x: 560, y: 65,  w: 85,  h: 75 },  // Top-right server rack
-            { x: 480, y: 155, w: 105, h: 72 },  // Upper-mid lab desk
-            { x: 45,  y: 360, w: 115, h: 105 }, // Bottom-left condenser tubes
-            { x: 790, y: 235, w: 72,  h: 95 },  // Far-right server rack
-            { x: 705, y: 385, w: 150, h: 80 }   // Bottom-right medkit table
-        ],
+        blockedZones: [],
         artifacts: [
             {
                 id: "c1", name: "Property Display Panel", type: "q", digit: 4,
@@ -615,9 +614,27 @@ const gameData = [
                 options: [["all", "only downward", "fixed vibrational"], ["weak", "extremely strong", "rigid"]],
                 answers: ["all", "weak"]
             }
+        ],
+        props: [
+            { id: "p3_1", name: "Plasma Storage Pods", x: 118, y: 118, solidRadius: 36, desc: "Twin violet containment vessels storing ionized gas samples.", hasHeart: false },
+            { id: "p3_2", name: "Telemetry Server Rack", x: 602, y: 102, solidRadius: 30, desc: "High-speed logging hardware recording Brownian motion collision trails.", hasHeart: false },
+            { id: "p3_3", name: "Glassware Bench", x: 532, y: 192, solidRadius: 34, desc: "Beakers, pipettes, and a desk lamp illuminating neatly labeled sample vials.", hasHeart: false },
+            { id: "p3_4", name: "Condenser Tubes", x: 102, y: 408, solidRadius: 38, desc: "Glass distillation columns separating residual moisture from gas lines.", hasHeart: false },
+            { id: "p3_5", name: "East Relay Tower", x: 825, y: 282, solidRadius: 30, desc: "A humming communications relay linking this chamber to the main surface lab.", hasHeart: false },
+            { id: "p3_6", name: "Medical Supply Table", x: 782, y: 422, solidRadius: 38, desc: "Emergency first-aid kits and diagnostic tools neatly arranged for the lab crew.", hasHeart: false }
         ]
     }
 ];
+
+// Randomly hide 1 bonus heart in a distractor prop in each of the 3 rooms
+function assignRandomHearts() {
+    gameData.forEach(room => {
+        if (!room.props || room.props.length === 0) return;
+        room.props.forEach(p => p.hasHeart = false);
+        const randomIndex = Math.floor(Math.random() * room.props.length);
+        room.props[randomIndex].hasHeart = true;
+    });
+}
 
 // ============================================================================
 // SYNTHESIZED WEB AUDIO SFX
@@ -638,6 +655,7 @@ function playTone(freq, type, dur, vol = 0.07) {
 const sfx = {
     open: () => playTone(620, 'sine', 0.08, 0.05),
     ok: () => { playTone(523, 'triangle', 0.12); setTimeout(() => playTone(659, 'triangle', 0.12), 80); setTimeout(() => playTone(784, 'triangle', 0.22), 160); },
+    heart: () => { playTone(587, 'sine', 0.12); setTimeout(() => playTone(880, 'sine', 0.25), 100); },
     bad: () => { playTone(190, 'sawtooth', 0.2); setTimeout(() => playTone(145, 'sawtooth', 0.25), 130); },
     unlock: () => [440, 554, 659, 880].forEach((f, i) => setTimeout(() => playTone(f, 'sine', 0.25), i * 95))
 };
@@ -647,7 +665,7 @@ function toggleSfx() {
 }
 
 // ============================================================================
-// 2D LAB ENGINE (KEYBOARD-ONLY + SOLID COLLISIONS + DEV MODE)
+// 2D LAB ENGINE (KEYBOARD-ONLY + SOLID COLLISIONS + PROPS + DEV MODE)
 // ============================================================================
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -663,14 +681,21 @@ gameData.forEach(r => {
 
 let roomIdx = 0;
 let score = 0;
-let hazards = 0;
+let lives = MAX_LIVES;
 let solvedIds = [];
+let claimedHeartIds = [];
 let activeArtifact = null;
 let nearbyTarget = null;
 let modalOpen = false;
 
 const player = { x: 450, y: 440, r: 11, speed: 3.6, facing: -Math.PI / 2, walkPhase: 0, moving: false };
 const airlock = { id: "airlock", kind: "airlock", name: "Airlock Door", x: 450, y: 65 };
+
+function updateHudHearts() {
+    const full = "❤️".repeat(lives);
+    const empty = "🖤".repeat(Math.max(0, MAX_LIVES - lives));
+    document.getElementById("heartsVal").innerText = full + empty;
+}
 
 function getUnsolvedQuestionCount() {
     if (DEV_MODE) return 0; // Developer Mode bypasses question lockouts
@@ -682,7 +707,7 @@ function getUnsolvedQuestionCount() {
 function isBlocked(nx, ny, r = player.r) {
     const room = gameData[roomIdx];
 
-    // 1. Rectangular forbidden zones (equipment, desks, pods, racks)
+    // 1. Rectangular forbidden zones
     for (const z of (room.blockedZones || [])) {
         const closestX = Math.max(z.x, Math.min(nx, z.x + z.w));
         const closestY = Math.max(z.y, Math.min(ny, z.y + z.h));
@@ -695,6 +720,12 @@ function isBlocked(nx, ny, r = player.r) {
     for (const a of (room.artifacts || [])) {
         const ar = a.solidRadius || 48;
         if (Math.hypot(nx - a.x, ny - a.y) < (r + ar)) return true;
+    }
+
+    // 3. Solid distractor props
+    for (const p of (room.props || [])) {
+        const pr = p.solidRadius || 28;
+        if (Math.hypot(nx - p.x, ny - p.y) < (r + pr)) return true;
     }
 
     return false;
@@ -715,6 +746,7 @@ function getRoomInteractables() {
     const room = gameData[roomIdx];
     return [
         ...room.artifacts.map(a => ({ ...a, kind: "artifact" })),
+        ...(room.props || []).map(p => ({ ...p, kind: "prop" })),
         { ...airlock, kind: "airlock" }
     ];
 }
@@ -748,7 +780,7 @@ function updatePlayer() {
 
     let nearest = null, bestDist = 115;
     for (const obj of getRoomInteractables()) {
-        const interactRange = (obj.solidRadius || 32) + 52;
+        const interactRange = (obj.solidRadius || 30) + 52;
         const d = Math.hypot(player.x - obj.x, player.y - obj.y);
         if (d < interactRange && d < bestDist) {
             bestDist = d;
@@ -780,7 +812,7 @@ function drawScene() {
         ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
 
-    // Developer Mode: visualize forbidden zones and interactable radii
+    // Developer Mode: visualize forbidden zones, station radii, and prop radii
     if (DEBUG_SHOW_WALLS) {
         ctx.save();
         ctx.fillStyle = "rgba(248, 113, 113, 0.28)";
@@ -790,9 +822,9 @@ function drawScene() {
             ctx.fillRect(z.x, z.y, z.w, z.h);
             ctx.strokeRect(z.x, z.y, z.w, z.h);
         });
-        (room.artifacts || []).forEach(a => {
+        [...(room.artifacts || []), ...(room.props || [])].forEach(o => {
             ctx.beginPath();
-            ctx.arc(a.x, a.y, a.solidRadius || 48, 0, Math.PI * 2);
+            ctx.arc(o.x, o.y, o.solidRadius || 32, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
         });
@@ -800,7 +832,7 @@ function drawScene() {
     }
 
     drawAirlockOverlay();
-
+    (room.props || []).forEach(p => drawPropBeacon(p));
     room.artifacts.forEach(a => drawArtifactBeacon(a, room.accent));
     drawScientistAvatar();
 }
@@ -836,6 +868,41 @@ function drawAirlockOverlay() {
     ctx.fillText(label, airlock.x, 27);
 }
 
+function drawPropBeacon(prop) {
+    const isNear = nearbyTarget && nearbyTarget.id === prop.id;
+    const pulseR = 9 + Math.sin(tick * 2.5) * 2;
+
+    if (isNear) {
+        ctx.beginPath();
+        ctx.arc(prop.x, prop.y, 26, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(251, 191, 36, 0.16)";
+        ctx.fill();
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+    }
+
+    ctx.beginPath();
+    ctx.arc(prop.x, prop.y, pulseR, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
+    ctx.fill();
+    ctx.strokeStyle = isNear ? "#fbbf24" : "rgba(226, 232, 240, 0.55)";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(prop.x, prop.y, 3, 0, Math.PI * 2);
+    ctx.fillStyle = isNear ? "#fbbf24" : (DEBUG_SHOW_WALLS && prop.hasHeart ? "#f87171" : "#e2e8f0");
+    ctx.fill();
+
+    if (isNear || DEBUG_SHOW_WALLS) {
+        const tag = (DEBUG_SHOW_WALLS && prop.hasHeart) ? " [♥]" : "";
+        drawFloatingLabel(prop.name + tag, prop.x, prop.y - 26, isNear ? "#fbbf24" : "#94a3b8");
+    }
+}
+
 function drawArtifactBeacon(art, defaultCol) {
     const isSolved = solvedIds.includes(art.id);
     const isNear = nearbyTarget && nearbyTarget.id === art.id;
@@ -859,20 +926,23 @@ function drawArtifactBeacon(art, defaultCol) {
 
     if (isNear || DEBUG_SHOW_WALLS) {
         const tag = art.type === "clue" ? " [CLUE]" : (isSolved ? ` [${art.digit}]` : "");
-        const text = art.name + tag;
-        ctx.font = "bold 10.5px Segoe UI, sans-serif";
-        const w = ctx.measureText(text).width + 14;
-        ctx.fillStyle = "rgba(6, 9, 15, 0.92)";
-        ctx.strokeStyle = accent;
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.roundRect(art.x - w / 2, art.y - 44, w, 18, 6);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = "#f8fafc";
-        ctx.textAlign = "center";
-        ctx.fillText(text, art.x, art.y - 31);
+        drawFloatingLabel(art.name + tag, art.x, art.y - 38, accent);
     }
+}
+
+function drawFloatingLabel(text, x, y, borderCol) {
+    ctx.font = "bold 10.5px Segoe UI, sans-serif";
+    const w = ctx.measureText(text).width + 14;
+    ctx.fillStyle = "rgba(6, 9, 15, 0.92)";
+    ctx.strokeStyle = borderCol;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(x - w / 2, y - 11, w, 18, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#f8fafc";
+    ctx.textAlign = "center";
+    ctx.fillText(text, x, y + 2);
 }
 
 function drawScientistAvatar() {
@@ -928,9 +998,44 @@ function triggerNearby() {
     sfx.open();
     if (nearbyTarget.kind === "airlock") {
         openAirlockModal();
+    } else if (nearbyTarget.kind === "prop") {
+        openPropModal(nearbyTarget);
     } else {
         openArtifactModal(nearbyTarget);
     }
+}
+
+function openPropModal(prop) {
+    activeArtifact = null;
+    modalOpen = true;
+    document.getElementById("modalTitle").innerText = prop.name;
+    document.getElementById("modalPromptHint").style.display = "none";
+    document.getElementById("verifyBtn").style.display = "none";
+
+    const content = document.getElementById("modalContent");
+    content.style.whiteSpace = "normal";
+    content.style.lineHeight = "1.6";
+    content.innerText = prop.desc;
+
+    const fb = document.getElementById("modalFeedback");
+    fb.style.display = "none";
+
+    if (prop.hasHeart && !claimedHeartIds.includes(prop.id)) {
+        claimedHeartIds.push(prop.id);
+        if (lives < MAX_LIVES) {
+            lives++;
+            sfx.heart();
+            updateHudHearts();
+            showFb("modalFeedback", "❤️ BONUS HEART FOUND! You recovered +1 Life!", "ok");
+        } else {
+            sfx.ok();
+            score += 5;
+            document.getElementById("scoreVal").innerText = score;
+            showFb("modalFeedback", "❤️ BONUS HEART FOUND! Your lives are full, so you earned +5 Bonus Points!", "ok");
+        }
+    }
+
+    document.getElementById("artifactModal").style.display = "flex";
 }
 
 function openArtifactModal(art) {
@@ -1011,11 +1116,11 @@ function verifyArtifact() {
     } else {
         sfx.bad();
         score = Math.max(0, score - 5);
-        hazards += 1;
+        lives = Math.max(0, lives - 1);
         document.getElementById("scoreVal").innerText = score;
-        document.getElementById("hazardsVal").innerText = hazards;
-        showFb("modalFeedback", "Diagnostic Mismatch! (-5 pts, +1 Hazard). Try again!", "err");
-        if (hazards >= 5) {
+        updateHudHearts();
+        showFb("modalFeedback", "Diagnostic Mismatch! (-1 ❤️ Life, -5 pts). Try again!", "err");
+        if (lives <= 0) {
             setTimeout(() => { closeModals(); showGameOver(); }, 900);
         }
     }
@@ -1081,11 +1186,11 @@ function submitAirlockCode() {
         }, 900);
     } else {
         sfx.bad();
-        hazards += 1;
-        document.getElementById("hazardsVal").innerText = hazards;
+        lives = Math.max(0, lives - 1);
+        updateHudHearts();
         document.getElementById("keypadInput").value = "";
-        showFb("airlockFeedback", "INVALID OVERRIDE CODE! (+1 Hazard). Check the Clue node.", "err");
-        if (hazards >= 5) setTimeout(() => { closeModals(); showGameOver(); }, 900);
+        showFb("airlockFeedback", "INVALID OVERRIDE CODE! (-1 ❤️ Life). Check the Clue node.", "err");
+        if (lives <= 0) setTimeout(() => { closeModals(); showGameOver(); }, 900);
     }
 }
 
@@ -1108,8 +1213,8 @@ function showGameOver() {
 }
 
 function restartRoom() {
-    hazards = 0;
-    document.getElementById("hazardsVal").innerText = hazards;
+    lives = MAX_LIVES;
+    updateHudHearts();
     const ids = gameData[roomIdx].artifacts.map(a => a.id);
     solvedIds = solvedIds.filter(id => !ids.includes(id));
     document.getElementById("gameOverView").style.display = "none";
@@ -1124,6 +1229,7 @@ function loadRoom() {
     document.getElementById("roomTitle").innerText = room.title;
     document.getElementById("roomDesc").innerText = room.desc;
     document.getElementById("simLabel").innerText = room.simLabel;
+    updateHudHearts();
     player.x = room.spawnX;
     player.y = room.spawnY;
     player.facing = -Math.PI / 2;
@@ -1220,6 +1326,7 @@ function animateParticles() {
 }
 
 // Start Game
+assignRandomHearts();
 initParticleSim();
 loadRoom();
 animateParticles();
